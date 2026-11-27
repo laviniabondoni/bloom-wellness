@@ -139,7 +139,7 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
             <label class="field"><span class="smallcap">Carboidrati (g)</span><input id="manualCarbs" type="number" min="0" step=".1" value="0"></label>
             <label class="field"><span class="smallcap">Fibre (g)</span><input id="manualFibre" type="number" min="0" step=".1" value="0"></label>
           </div>
-          <button class="btn" id="estimateMeal" type="submit">Aggiungi al diario</button>
+          <button class="btn" id="estimateMeal" type="button">Aggiungi al diario</button>
         </form>
         <p class="muted-note">Puoi salvare il pasto anche senza inserire i valori nutrizionali. Non serve l'AI.</p>
         <div id="mealEstimate" hidden></div>
@@ -287,9 +287,10 @@ $('#moodForm').addEventListener('submit',e=>{e.preventDefault();let [a,k,d]=toda
 $('#waterPlus').addEventListener('click',()=>{let [a,k,d]=todayData();d.water=(d.water||0)+1;writeData(a);renderWellbeing();renderScore()});
 $('#waterMinus').addEventListener('click',()=>{let [a,k,d]=todayData();d.water=Math.max(0,(d.water||0)-1);writeData(a);renderWellbeing();renderScore()});
 $('#addHabitBtn').addEventListener('click',()=>{let name=prompt('Come vuoi chiamare la nuova abitudine?');if(!name||!name.trim())return;let p=readProfile();p.habits=p.habits||defaultHabits.slice();if(p.habits.includes(name.trim())){toast('Questa abitudine esiste già.');return}p.habits.push(name.trim());saveProfile(p);renderWellbeing();toast('Abitudine aggiunta.')});
-$('#addEventBtn').addEventListener('click',()=>{$('#eventDate').value=dateKey();$('#eventModal').classList.add('show')});
-$('#cancelEvent').addEventListener('click',()=>$('#eventModal').classList.remove('show'));
-$('#saveEvent').addEventListener('click',()=>{let title=$('#eventTitle').value.trim(),date=$('#eventDate').value;if(!title||!date){toast('Inserisci attività e data.');return}let all=readData();all[date]=all[date]||{water:0,habits:{},events:[]};all[date].events=all[date].events||[];all[date].events.push({title,date,type:$('#eventType').value});writeData(all);$('#eventModal').classList.remove('show');$('#eventTitle').value='';renderEvents();toast('Attività aggiunta al calendario.')});
+// The event modal is not part of the current compact iPhone build.
+if($('#addEventBtn')) $('#addEventBtn').addEventListener('click',()=>toast('La gestione degli impegni sarà riattivata in un prossimo aggiornamento.'));
+if($('#cancelEvent')) $('#cancelEvent').addEventListener('click',()=>$('#eventModal')?.classList.remove('show'));
+if($('#saveEvent')) $('#saveEvent').addEventListener('click',()=>{let title=$('#eventTitle')?.value.trim(),date=$('#eventDate')?.value;if(!title||!date){toast('Inserisci attività e data.');return}let all=readData();all[date]=all[date]||{water:0,habits:{},events:[]};all[date].events=all[date].events||[];all[date].events.push({title,date,type:$('#eventType')?.value||'Altro'});writeData(all);$('#eventModal')?.classList.remove('show');$('#eventTitle').value='';renderEvents();toast('Attività aggiunta al calendario.')});
 const oldExport=$('#exportBtn').onclick;
 $('#exportBtn').addEventListener('click',()=>{let data={app:'Bloom',version:2,exportedAt:new Date().toISOString(),profile:readProfile(),daily:readData(),food:foodData(),training:getTraining()};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bloom-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup Bloom esportato.')});
 $('#importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(data.app!=='Bloom'||!data.profile)throw Error();saveProfile(data.profile);if(data.daily)writeData(data.daily);if(data.food)saveFood(data.food);if(data.training)saveTraining(data.training);updateProfileUI();renderWellbeing();renderScore();renderEvents();toast('Backup Bloom importato.')}catch(err){toast('File non valido: backup non importato.')}e.target.value=''});
@@ -379,11 +380,40 @@ $('#customizeWorkout').addEventListener('click',()=>{let key=prompt('Quale sched
 renderLibrary();renderHistory();
 
 const FOODKEY='bloom.food.v1';
-function foodData(){try{return JSON.parse(localStorage.getItem(FOODKEY)||'{"meals":[],"recipes":[],"plan":{},"groceries":[],"products":[]}')}catch(e){return {meals:[],recipes:[],plan:{},groceries:[],products:[]}}}
+function foodData(){
+ const empty={meals:[],recipes:[],plan:{},groceries:[],products:[]};
+ try {
+  const raw=JSON.parse(localStorage.getItem(FOODKEY)||'{}');
+  const data={...empty,...(raw&&typeof raw==='object'?raw:{})};
+  data.meals=Array.isArray(data.meals)?data.meals:[];
+  data.recipes=Array.isArray(data.recipes)?data.recipes:[];
+  data.plan=data.plan&&typeof data.plan==='object'?data.plan:{};
+  data.groceries=Array.isArray(data.groceries)?data.groceries:[];
+  data.products=Array.isArray(data.products)?data.products:[];
+  return data;
+ } catch(e){return empty}
+}
 function saveFood(d){localStorage.setItem(FOODKEY,JSON.stringify(d))}
 function dayMeals(){let d=foodData(),k=dateKey();return d.meals.filter(m=>m.date===k)}
-function foodTab(tab){document.querySelectorAll('[data-food-tab]').forEach(b=>b.classList.toggle('active',b.dataset.foodTab===tab));document.querySelectorAll('.food-panel').forEach(x=>x.hidden=x.id!=='food-'+tab);if(tab==='diary')renderFoodDiary();if(tab==='recipes')renderRecipes();if(tab==='planner')renderPlanner();if(tab==='products')renderProductHistory()}
-document.querySelectorAll('[data-food-tab]').forEach(b=>b.addEventListener('click',()=>foodTab(b.dataset.foodTab)));
+function foodTab(tab){
+ const valid=['diary','products','recipes','planner'];
+ if(!valid.includes(tab))return;
+ document.querySelectorAll('[data-food-tab]').forEach(b=>b.classList.toggle('active',b.dataset.foodTab===tab));
+ document.querySelectorAll('.food-panel').forEach(panel=>{panel.hidden=panel.id!=='food-'+tab});
+ if(tab==='diary')renderFoodDiary();
+ if(tab==='recipes')renderRecipes();
+ if(tab==='planner')renderPlanner();
+ if(tab==='products')renderProductHistory();
+}
+const foodTabsRoot=$('#foodTabs');
+if(foodTabsRoot){
+ foodTabsRoot.addEventListener('click',e=>{
+  const button=e.target.closest('[data-food-tab]');
+  if(!button)return;
+  e.preventDefault();
+  foodTab(button.dataset.foodTab);
+ });
+}
 $('#foodDate').textContent=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'short'});
 function renderFoodDiary(){
  let meals=dayMeals();let sum=meals.reduce((a,m)=>({kcal:a.kcal+(+m.kcal||0),protein:a.protein+(+m.protein||0),carbs:a.carbs+(+m.carbs||0),fibre:a.fibre+(+m.fibre||0)}),{kcal:0,protein:0,carbs:0,fibre:0});
@@ -401,7 +431,19 @@ function saveMealEntry(values){
  d.meals.push({id:crypto.randomUUID(),date:dateKey(),name:description,type:$('#mealType').value||'Pasto',kcal:+values.kcal||0,protein:+values.protein||0,carbs:+values.carbs||0,fibre:+values.fibre||0,description});
  saveFood(d);$('#mealForm').reset();$('#manualKcal').value=0;$('#manualProtein').value=0;$('#manualCarbs').value=0;$('#manualFibre').value=0;renderFoodDiary();toast('Pasto aggiunto al diario.');
 }
-$('#mealForm').addEventListener('submit',e=>{e.preventDefault();saveMealEntry({kcal:$('#manualKcal').value,protein:$('#manualProtein').value,carbs:$('#manualCarbs').value,fibre:$('#manualFibre').value});});
+const addMealButton=$('#estimateMeal');
+if(addMealButton) addMealButton.addEventListener('click',()=>{
+ const description=$('#mealDescription').value.trim();
+ if(!description){toast('Scrivi cosa hai mangiato.');$('#mealDescription').focus();return;}
+ const d=foodData();
+ d.meals.push({id:crypto.randomUUID(),date:dateKey(),name:description,type:$('#mealType').value||'Pasto',kcal:Number($('#manualKcal').value)||0,protein:Number($('#manualProtein').value)||0,carbs:Number($('#manualCarbs').value)||0,fibre:Number($('#manualFibre').value)||0,description});
+ saveFood(d);
+ $('#mealForm').reset();
+ ['manualKcal','manualProtein','manualCarbs','manualFibre'].forEach(id=>{const el=$('#'+id);if(el)el.value=0});
+ renderFoodDiary();
+ toast('Pasto aggiunto al diario.');
+});
+$('#mealForm').addEventListener('submit',e=>e.preventDefault());
 let productDataUrl='';
 $('#productPhoto').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;productDataUrl=await fileData(f);$('#productPreview').src=productDataUrl;$('#productPreview').hidden=false});
 function fileData(file){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
@@ -428,11 +470,11 @@ function renderProductHistory(){let a=foodData().products;$('#productHistory').i
 $('#recipeForm').addEventListener('submit',e=>{e.preventDefault();let d=foodData();d.recipes.push({id:crypto.randomUUID(),name:$('#recipeName').value,ingredients:$('#recipeIngredients').value,steps:$('#recipeSteps').value,servings:+$('#recipeServings').value||1});saveFood(d);e.target.reset();renderRecipes();toast('Ricetta salvata.')});
 function renderRecipes(){let a=foodData().recipes;$('#recipeList').innerHTML=a.length?a.map(r=>`<div class="meal-row"><div><strong>${esc(r.name)}</strong><small>${esc(r.servings)} porzioni · ${esc(r.ingredients).replace(/\n/g,' · ')}</small></div><button class="remove" data-del-recipe="${r.id}">Elimina</button></div>`).join(''):'<p>Il tuo ricettario è ancora vuoto.</p>';document.querySelectorAll('[data-del-recipe]').forEach(b=>b.addEventListener('click',()=>{let d=foodData();d.recipes=d.recipes.filter(r=>r.id!==b.dataset.delRecipe);saveFood(d);renderRecipes()}))}
 const weekdays=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
-function renderPlanner(){let d=foodData();$('#weekPlanner').innerHTML=weekdays.map(day=>`<div class="plan-day"><strong>${day}</strong><textarea data-plan-day="${day}" placeholder="Colazione, pranzo, cena…">${esc(d.plan[day]||'')}</textarea></div>`).join('');$('#groceryInput').value=(d.groceries||[]).join('\n');renderGroceries()}
+function renderPlanner(){let d=foodData();d.plan=d.plan||{};$('#weekPlanner').innerHTML=weekdays.map(day=>`<div class="plan-day"><strong>${day}</strong><textarea data-plan-day="${day}" placeholder="Colazione, pranzo, cena…">${esc(d.plan[day]||'')}</textarea></div>`).join('');$('#groceryInput').value=(d.groceries||[]).join('\n');renderGroceries()}
 $('#savePlan').addEventListener('click',()=>{let d=foodData();document.querySelectorAll('[data-plan-day]').forEach(x=>d.plan[x.dataset.planDay]=x.value);saveFood(d);toast('Pianificazione salvata.')});
 $('#generateGroceries').addEventListener('click',()=>{let d=foodData();let text=weekdays.map(day=>d.plan[day]||'').join('\n');let items=[...new Set(text.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))];$('#groceryInput').value=items.join('\n');toast('Bozza lista generata dai testi dei pasti: controlla e correggi gli ingredienti.')});
 $('#saveGroceries').addEventListener('click',()=>{let d=foodData();d.groceries=$('#groceryInput').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({name:x,done:false}));saveFood(d);renderGroceries();toast('Lista della spesa salvata.')});
-function renderGroceries(){let a=foodData().groceries||[];$('#groceryList').innerHTML=a.map((x,i)=>`<label class="grocery-item"><input type="checkbox" data-grocery="${i}" ${x.done?'checked':''}><span>${esc(x.name)}</span></label>`).join('');document.querySelectorAll('[data-grocery]').forEach(cb=>cb.addEventListener('change',()=>{let d=foodData();d.groceries[+cb.dataset.grocery].done=cb.checked;saveFood(d)}))}
+function renderGroceries(){let a=foodData().groceries||[];a=a.map(x=>typeof x==='string'?{name:x,done:false}:x);$('#groceryList').innerHTML=a.map((x,i)=>`<label class="grocery-item"><input type="checkbox" data-grocery="${i}" ${x.done?'checked':''}><span>${esc(x.name)}</span></label>`).join('');document.querySelectorAll('[data-grocery]').forEach(cb=>cb.addEventListener('change',()=>{let d=foodData();d.groceries[+cb.dataset.grocery].done=cb.checked;saveFood(d)}))}
 renderFoodDiary();renderProductHistory();renderRecipes();
 
 let progressPeriod='week';
@@ -491,6 +533,37 @@ document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click'
 $('#generateReport').addEventListener('click',makeWeeklyReport);
 const origGo=go;
 go=function(page){origGo(page);if(page==='progress')renderProgress()};
+// --- Progressi: aggiornamento automatico e controlli robusti ---
+// I riepiloghi si aggiornano ogni volta che vengono salvati dati in una delle sezioni.
+const _writeData = writeData;
+writeData = function(data){ _writeData(data); if(typeof renderProgress==='function') renderProgress(); };
+const _saveFood = saveFood;
+saveFood = function(data){ _saveFood(data); if(typeof renderProgress==='function') renderProgress(); };
+const _saveTraining = saveTraining;
+saveTraining = function(data){ _saveTraining(data); if(typeof renderProgress==='function') renderProgress(); };
+// Gestione delegata: i pulsanti restano funzionanti anche se il contenuto viene ridisegnato.
+const periodTabsEl = document.getElementById('periodTabs');
+if(periodTabsEl){
+ periodTabsEl.addEventListener('click',function(event){
+  const button=event.target.closest('[data-period]');
+  if(!button) return;
+  event.preventDefault();
+  progressPeriod=button.dataset.period==='month'?'month':'week';
+  periodTabsEl.querySelectorAll('[data-period]').forEach(el=>el.classList.toggle('active',el===button));
+  renderProgress();
+ });
+}
+const reportButton=document.getElementById('generateReport');
+if(reportButton){
+ reportButton.addEventListener('click',function(event){
+  event.preventDefault();
+  makeWeeklyReport();
+  toast('Report settimanale aggiornato.');
+ });
+}
+window.addEventListener('storage',function(event){
+ if([DATAKEY,FOODKEY,TRAIN_KEY].includes(event.key)) renderProgress();
+});
 renderProgress();
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
