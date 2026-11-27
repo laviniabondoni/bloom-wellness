@@ -141,21 +141,23 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
   <div class="pagehead"><div><div class="eyebrow">FORZA, MOVIMENTO, COSTANZA</div><h1>Allenamento</h1><p class="sub">Un po' più di forza, una sessione alla volta.</p></div><span class="pill">Focus glutei + core</span></div>
   <div class="training-tabs" id="trainingTabs"><button class="active" data-training-tab="plans">Le mie schede</button><button data-training-tab="library">Esercizi</button><button data-training-tab="mobility">Mobilità</button><button data-training-tab="history">Storico</button></div>
   <div id="training-plans" class="training-panel">
-    <div class="card weekly-plan-card">
-      <div class="cardhead"><div><div class="eyebrow">IL TUO PROGRAMMA</div><h2>La tua settimana tipo</h2></div><span class="pill">Modificabile</span></div>
-      <p>Una base flessibile: due giornate di forza, pole dance e reformer. Puoi cambiare qualsiasi giorno quando i tuoi impegni variano.</p>
-      <div class="weekly-plan" id="weeklyPlan">
-        <label><span><b>Lunedì</b><small>Forza · parte superiore</small></span><select data-plan-day="mon"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="rest">Riposo</option></select></label>
-        <label><span><b>Martedì</b><small>Recupero attivo</small></span><select data-plan-day="tue"><option value="recovery">Recupero attivo</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="rest">Riposo</option></select></label>
-        <label><span><b>Mercoledì</b><small>Forza · parte inferiore</small></span><select data-plan-day="wed"><option value="lower">Lower body</option><option value="upper">Upper body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="rest">Riposo</option></select></label>
-        <label><span><b>Giovedì</b><small>La tua lezione fissa</small></span><select data-plan-day="thu"><option value="pole">Pole dance</option><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="rest">Riposo</option></select></label>
-        <label><span><b>Venerdì</b><small>Recupero / riposo</small></span><select data-plan-day="fri"><option value="rest">Riposo</option><option value="recovery">Recupero attivo</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option></select></label>
-        <label><span><b>Sabato</b><small>Giornata flessibile</small></span><select data-plan-day="sat"><option value="flex">Flessibile</option><option value="pilates">Pilates reformer</option><option value="pole">Pole dance</option><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="rest">Riposo</option></select></label>
-        <label><span><b>Domenica</b><small>La tua lezione abituale</small></span><select data-plan-day="sun"><option value="pilates">Pilates reformer</option><option value="pole">Pole dance</option><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="rest">Riposo</option></select></label>
-      </div>
-      <p class="muted-note">Suggerimento: se fai pole dance due volte in una settimana, puoi impostare anche un secondo giorno su “Pole dance” e spostare il Pilates al sabato. Cerca di lasciare spazio al recupero, soprattutto tra le sessioni intense.</p>
+    <div class="card today-workout-card training-today-card" id="trainingTodayCard">
+    <div class="cardhead"><div><div class="eyebrow">IL TUO PIANO DI OGGI</div><h2 id="trainingTodayTitle">Oggi: Upper body</h2></div><span class="pill" id="trainingTodayDay">Oggi</span></div>
+    <p id="trainingTodayDescription">La tua proposta di allenamento per oggi.</p>
+    <div class="today-workout-actions">
+      <button class="btn" id="trainingTodayStart">Apri la scheda</button>
+      <button class="btn secondary" id="trainingTodayChange">Oggi faccio altro</button>
     </div>
-    <div class="grid">
+    <div id="trainingTodayChooser" hidden class="today-workout-chooser">
+      <label for="trainingTodaySelect">Scegli cosa preferisci fare oggi</label>
+      <select id="trainingTodaySelect">
+        <option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option>
+      </select>
+      <button class="btn secondary" id="trainingTodaySave">Conferma scelta</button>
+    </div>
+    <p class="muted-note">Puoi cambiare programma ogni volta che vuoi: la modifica vale solo per oggi.</p>
+  </div>
+  <div class="grid">
       <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT A · GLUTEI</div><h3>Glute strength</h3><p>Focus su forza e progressione dei glutei, con esercizi per tutta la catena inferiore.</p><span class="pill">35–45 min</span><span class="pill">Elastici / corpo libero</span><div class="actionrow"><button class="btn" data-start-workout="glutes">Inizia allenamento</button></div></div></div>
       <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT B · ADDOME</div><h3>Core & stability</h3><p>Stabilità del core, controllo e lavoro addominale senza trascurare la schiena.</p><span class="pill">25–35 min</span><span class="pill">Corpo libero</span><div class="actionrow"><button class="btn" data-start-workout="core">Inizia allenamento</button></div></div></div>
       <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT C · UPPER BODY</div><h3>Upper body & pole strength</h3><p>Braccia, spalle e schiena per costruire forza e controllo utili anche nella pole dance.</p><span class="pill">25–35 min</span><span class="pill">Elastici + corpo libero</span><div class="actionrow"><button class="btn" data-start-workout="upper">Inizia allenamento</button></div></div></div>
@@ -466,6 +468,8 @@ function renderTodayWorkout(){
  $('#todayWorkoutSelect').value=activity;
  $('#todayWorkoutChooser').hidden=true;
  $('#todayWorkoutStart').textContent=(activity==='upper'||activity==='lower')?'Apri la scheda':(activity==='rest'?'Va bene così':'Vai ad Allenamento');
+ const tTitle=$('#trainingTodayTitle'),tDesc=$('#trainingTodayDescription'),tDay=$('#trainingTodayDay'),tSelect=$('#trainingTodaySelect'),tChooser=$('#trainingTodayChooser'),tStart=$('#trainingTodayStart');
+ if(tTitle){tTitle.textContent=activity==='rest'?'Oggi: riposo':'Oggi: '+titles[activity];tDesc.textContent=descriptions[activity]||'Scegli l’attività che preferisci oggi.';tDay.textContent=day;tSelect.value=activity;tChooser.hidden=true;tStart.textContent=(activity==='upper'||activity==='lower')?'Apri la scheda':(activity==='rest'?'Va bene così':'Vai ad Allenamento');}
 }
 $('#todayWorkoutStart').addEventListener('click',()=>{
  const activity=getTodayActivity();
@@ -475,6 +479,14 @@ $('#todayWorkoutStart').addEventListener('click',()=>{
 });
 $('#todayWorkoutChange').addEventListener('click',()=>{$('#todayWorkoutChooser').hidden=!$('#todayWorkoutChooser').hidden;});
 $('#todayWorkoutSave').addEventListener('click',()=>{setTodayActivity($('#todayWorkoutSelect').value);toast('Piano di oggi aggiornato!');});
+$('#trainingTodayStart').addEventListener('click',()=>{
+ const activity=getTodayActivity();
+ if(activity==='upper'||activity==='lower'){beginWorkout(activity==='upper'?'upper':'glutes');}
+ else if(activity==='rest'){toast('Oggi il recupero è il tuo allenamento.');}
+ else {showTrainingTab('mobility');toast('Scegli una routine o registra la tua attività.');}
+});
+$('#trainingTodayChange').addEventListener('click',()=>{$('#trainingTodayChooser').hidden=!$('#trainingTodayChooser').hidden;});
+$('#trainingTodaySave').addEventListener('click',()=>{setTodayActivity($('#trainingTodaySelect').value);toast('Piano di oggi aggiornato!');});
 renderTodayWorkout();
 renderLibrary();renderHistory();
 
