@@ -77,6 +77,12 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
 .weekly-plan label small{font-size:11px;color:var(--muted)}
 .weekly-plan select{max-width:56%;min-width:0;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:9px;font:inherit;font-size:12px}
 @media(max-width:620px){.weekly-plan{grid-template-columns:1fr}.weekly-plan label{padding:11px 12px}.weekly-plan select{max-width:58%}}
+
+.today-workout-card{background:linear-gradient(135deg,#f5f8f3,#fff);border-color:#dfe8df}
+.today-workout-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.today-workout-chooser{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.today-workout-chooser label{font-size:12px;color:var(--muted);width:100%}
+.today-workout-chooser select{min-width:180px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:10px;font:inherit}
 </style>
 </head>
 <body>
@@ -102,6 +108,21 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
   <div class="pagehead"><div><div class="eyebrow" id="greeting">IL TUO SPAZIO QUOTIDIANO</div><h1>Una giornata alla volta.</h1><p class="sub">Piccole attenzioni, un equilibrio che cresce.</p></div><span class="pill">✦ Il tuo riepilogo</span></div>
   <div class="grid">
     <div class="card hero span-12"><div class="hero-inner"><div><div class="smallcap">Daily wellness score</div><h2>Il benessere non è una gara.</h2><p>Qui troverai una panoramica dei tuoi progressi, costruita sulle attività che scegli di monitorare.</p><span class="pill">Il tuo andamento quotidiano</span></div><div class="score"><div class="score-content"><b id="wellnessScore">—</b><span>oggi</span></div></div></div></div>
+    <div class="card span-12 today-workout-card" id="todayWorkoutCard">
+      <div class="cardhead"><div><div class="eyebrow">IL TUO PIANO DI OGGI</div><h2 id="todayWorkoutTitle">Oggi: Upper body</h2></div><span class="pill" id="todayWorkoutDay">Lunedì</span></div>
+      <p id="todayWorkoutDescription">Una scheda pensata per te, da adattare liberamente a come ti senti oggi.</p>
+      <div class="today-workout-actions">
+        <button class="btn" id="todayWorkoutStart">Apri la scheda</button>
+        <button class="btn secondary" id="todayWorkoutChange">Oggi faccio altro</button>
+      </div>
+      <div id="todayWorkoutChooser" hidden class="today-workout-chooser">
+        <label for="todayWorkoutSelect">Scegli cosa preferisci fare oggi</label>
+        <select id="todayWorkoutSelect">
+          <option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option>
+        </select>
+        <button class="btn secondary" id="todayWorkoutSave">Conferma scelta</button>
+      </div>
+    </div>
     <div class="card span-8"><div class="cardhead"><h2>La tua settimana</h2><span class="pill">Calendario</span></div><div class="week" id="weekStrip"></div><div class="actionrow"><button class="btn secondary" id="addEventBtn">+ Aggiungi impegno</button></div><div id="todayEvents" class="listrow" style="display:none"></div><p>Segna gli appuntamenti e le attività che vuoi ricordare.</p></div>
     <div class="card span-4"><div class="cardhead"><h2>Il tuo profilo</h2><span>✳</span></div><div class="metric"><div class="metric-icon">☺</div><div><strong id="profileName">Ciao!</strong><small>Personalizza il tuo spazio</small></div></div><div class="actionrow"><button class="btn secondary" data-open-profile>Configura profilo</button></div></div>
     <div class="card span-12">
@@ -429,6 +450,32 @@ function loadWeeklyPlan(){try{return {...defaultWeeklyPlan,...JSON.parse(localSt
 function saveWeeklyPlan(){const plan={};document.querySelectorAll('[data-plan-day]').forEach(sel=>plan[sel.dataset.planDay]=sel.value);localStorage.setItem(PLANKEY,JSON.stringify(plan));}
 function initWeeklyPlan(){const plan=loadWeeklyPlan();document.querySelectorAll('[data-plan-day]').forEach(sel=>{sel.value=plan[sel.dataset.planDay]||defaultWeeklyPlan[sel.dataset.planDay];sel.addEventListener('change',()=>{saveWeeklyPlan();toast('Settimana aggiornata!')})})}
 initWeeklyPlan();
+const todayNames=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const dayKeys=['sun','mon','tue','wed','thu','fri','sat'];
+const TODAY_OVERRIDE_KEY='bloom.today.override.v1';
+function todayDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getTodayActivity(){try{const all=JSON.parse(localStorage.getItem(TODAY_OVERRIDE_KEY)||'{}');const key=todayDateKey();if(all[key])return all[key]}catch(e){}const d=new Date();return loadWeeklyPlan()[dayKeys[d.getDay()]]||'rest'}
+function setTodayActivity(value){let all={};try{all=JSON.parse(localStorage.getItem(TODAY_OVERRIDE_KEY)||'{}')||{}}catch(e){}all[todayDateKey()]=value;localStorage.setItem(TODAY_OVERRIDE_KEY,JSON.stringify(all));renderTodayWorkout()}
+function renderTodayWorkout(){
+ const activity=getTodayActivity(), day=todayNames[new Date().getDay()];
+ const titles={upper:'Upper body',lower:'Lower body',pole:'Pole dance',pilates:'Pilates reformer',mobility:'Mobilità',walk:'Camminata',recovery:'Recupero attivo',rest:'Riposo'};
+ const descriptions={upper:'Braccia, spalle e schiena: una scheda utile anche per costruire forza nella pole dance.',lower:'Glutei e gambe: la tua sessione di forza per la parte inferiore.',pole:'Oggi è dedicato alla pole dance. Se hai lezione, buon allenamento!',pilates:'Una sessione di Pilates Reformer per controllo, stabilità e mobilità.',mobility:'Una breve sessione per sciogliere il corpo e recuperare.',walk:'Una camminata senza pressioni: scegli tu durata e ritmo.',recovery:'Giornata leggera: movimento dolce e recupero.',rest:'Oggi puoi riposarti. Il recupero fa parte dell’allenamento.'};
+ $('#todayWorkoutTitle').textContent=activity==='rest'?'Oggi: riposo':'Oggi: '+titles[activity];
+ $('#todayWorkoutDay').textContent=day;
+ $('#todayWorkoutDescription').textContent=descriptions[activity]||'Scegli l’attività che preferisci oggi.';
+ $('#todayWorkoutSelect').value=activity;
+ $('#todayWorkoutChooser').hidden=true;
+ $('#todayWorkoutStart').textContent=(activity==='upper'||activity==='lower')?'Apri la scheda':(activity==='rest'?'Va bene così':'Vai ad Allenamento');
+}
+$('#todayWorkoutStart').addEventListener('click',()=>{
+ const activity=getTodayActivity();
+ if(activity==='upper'||activity==='lower'){go('training');beginWorkout(activity==='upper'?'upper':'glutes');}
+ else if(activity==='rest'){toast('Oggi il recupero è il tuo allenamento.');}
+ else {go('training');showTrainingTab('mobility');toast('Puoi scegliere una routine o registrare la tua attività.');}
+});
+$('#todayWorkoutChange').addEventListener('click',()=>{$('#todayWorkoutChooser').hidden=!$('#todayWorkoutChooser').hidden;});
+$('#todayWorkoutSave').addEventListener('click',()=>{setTodayActivity($('#todayWorkoutSelect').value);toast('Piano di oggi aggiornato!');});
+renderTodayWorkout();
 renderLibrary();renderHistory();
 
 const FOODKEY='bloom.food.v1';
