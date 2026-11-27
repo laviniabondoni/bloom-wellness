@@ -40,6 +40,7 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
 .timerbox{background:#e8efe7;border-radius:20px;padding:20px;text-align:center}.timer-number{font-size:54px;font-weight:800;letter-spacing:-2px;color:#3e674c;line-height:1.1;margin:12px 0}.timer-label{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#718373;font-weight:800}.timer-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .exercise-instruction{padding:12px 0;border-bottom:1px solid var(--line)}.exercise-instruction:last-child{border:0}.exercise-instruction strong{font-size:13px}.exercise-instruction p{margin:4px 0 0}
 .progress-track{height:7px;background:#e9eee7;border-radius:9px;overflow:hidden}.progress-track span{display:block;height:100%;background:var(--green);border-radius:9px}
+.goal-row{display:grid;gap:5px;margin:10px 0}.goal-row>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}.goal-row b{font-size:11px;color:var(--ink);font-weight:700}.goal-row .progress-track{height:8px}
 @media(max-width:520px){.exercise-grid{grid-template-columns:1fr}.exercise{grid-template-columns:66px 1fr}.exercise-art{height:66px}}
 
 .food-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.food-tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:99px;padding:9px 13px;font-size:12px;font-weight:700}.food-tabs button.active{background:var(--green2);color:var(--green);border-color:#d5e2d5}
@@ -60,6 +61,14 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
 @media(max-width:600px){
  .hero{padding:20px}.hero-inner{align-items:center;gap:12px}.score{width:88px;height:88px;border-width:7px;flex:0 0 88px}.score b{font-size:23px}.score span{font-size:10px}.hero h2{font-size:20px}.hero p{font-size:14px;line-height:1.45}.hero:after{width:150px;height:150px;right:-55px;top:-55px}
 }
+
+.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.quick-action{appearance:none;text-align:left;border:1px solid var(--line);background:#fbfcfa;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:132px;color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.quick-action:active{transform:scale(.98)}
+.quick-icon{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:21px;color:var(--green)}
+.quick-action strong{font-size:14px;line-height:1.3}
+.quick-action small{font-size:12px;line-height:1.4;color:var(--muted)}
+@media(max-width:760px){.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-action{min-height:120px;padding:13px}}
 </style>
 </head>
 <body>
@@ -87,9 +96,16 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
     <div class="card hero span-12"><div class="hero-inner"><div><div class="smallcap">Daily wellness score</div><h2>Il benessere non è una gara.</h2><p>Qui troverai una panoramica dei tuoi progressi, costruita sulle attività che scegli di monitorare.</p><span class="pill">Il tuo andamento quotidiano</span></div><div class="score"><div class="score-content"><b id="wellnessScore">—</b><span>oggi</span></div></div></div></div>
     <div class="card span-8"><div class="cardhead"><h2>La tua settimana</h2><span class="pill">Calendario</span></div><div class="week" id="weekStrip"></div><div class="actionrow"><button class="btn secondary" id="addEventBtn">+ Aggiungi impegno</button></div><div id="todayEvents" class="listrow" style="display:none"></div><p>Segna gli appuntamenti e le attività che vuoi ricordare.</p></div>
     <div class="card span-4"><div class="cardhead"><h2>Il tuo profilo</h2><span>✳</span></div><div class="metric"><div class="metric-icon">☺</div><div><strong id="profileName">Ciao!</strong><small>Personalizza il tuo spazio</small></div></div><div class="actionrow"><button class="btn secondary" data-open-profile>Configura profilo</button></div></div>
-    <div class="card span-4"><div class="metric"><div class="metric-icon">◌</div><div><strong>Allenamento</strong><small>Schede e mobilità guidata</small></div></div><p>Le tue sessioni, i timer e la progressione in un unico posto.</p><span class="pill">Fase 3</span></div>
-    <div class="card span-4"><div class="metric"><div class="metric-icon">♧</div><div><strong>Alimentazione</strong><small>Diario, ricette e prodotti</small></div></div><p>Pasti, macro, fibre e analisi dei prodotti tramite foto.</p><span class="pill">Fase 4</span></div>
-    <div class="card span-4"><div class="metric"><div class="metric-icon">☼</div><div><strong>Benessere</strong><small>Sonno, acqua e abitudini</small></div></div><p>Monitora come stai, con strumenti semplici e flessibili.</p><span class="pill">Fase 2</span></div>
+    <div class="card span-12">
+      <div class="cardhead"><h2>Da dove vuoi iniziare?</h2><span class="pill">Accesso rapido</span></div>
+      <p>Le cose importanti, a portata di mano. Scegli cosa vuoi registrare o consultare oggi.</p>
+      <div class="quick-actions">
+        <button class="quick-action" data-page="training"><span class="quick-icon">◌</span><strong>Inizia un allenamento</strong><small>Forza, glutei, core e mobilità</small></button>
+        <button class="quick-action" data-page="food"><span class="quick-icon">♧</span><strong>Registra un pasto</strong><small>Diario, calorie e macronutrienti</small></button>
+        <button class="quick-action" data-page="wellbeing"><span class="quick-icon">☼</span><strong>Come stai oggi?</strong><small>Sonno, idratazione e umore</small></button>
+        <button class="quick-action" data-page="progress"><span class="quick-icon">↗</span><strong>Guarda i progressi</strong><small>Il tuo andamento nel tempo</small></button>
+      </div>
+    </div>
   </div>
 </section>
 <section class="page" id="page-training">
@@ -144,7 +160,14 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
         <p class="muted-note">Puoi salvare il pasto anche senza inserire i valori nutrizionali. Non serve l'AI.</p>
         <div id="mealEstimate" hidden></div>
       </div>
-      <div class="card span-5"><div class="cardhead"><h2>Riepilogo di oggi</h2><span class="pill" id="foodDate"></span></div><div class="macro-grid"><div class="macro"><b id="totalKcal">0</b><small>kcal</small></div><div class="macro"><b id="totalProtein">0 g</b><small>proteine</small></div><div class="macro"><b id="totalCarbs">0 g</b><small>carboidrati</small></div><div class="macro"><b id="totalFibre">0 g</b><small>fibre</small></div></div><p>Valori stimati e modificabili. Gli obiettivi personali potranno essere configurati nel profilo alimentare.</p></div>
+      <div class="card span-5"><div class="cardhead"><h2>Riepilogo di oggi</h2><span class="pill" id="foodDate"></span></div>
+        <div class="macro-grid"><div class="macro"><b id="totalKcal">0</b><small>kcal</small></div><div class="macro"><b id="totalProtein">0 g</b><small>proteine</small></div><div class="macro"><b id="totalCarbs">0 g</b><small>carboidrati</small></div><div class="macro"><b id="totalFibre">0 g</b><small>fibre</small></div></div>
+        <h3 style="font-size:13px;margin:14px 0 8px">I tuoi obiettivi giornalieri</h3>
+        <div class="goal-row"><div><span>Calorie</span><b id="goalKcalText">0 / 1.800 kcal</b></div><div class="progress-track"><span id="goalKcalBar" style="width:0%"></span></div></div>
+        <div class="goal-row"><div><span>Proteine</span><b id="goalProteinText">0 / 95 g</b></div><div class="progress-track"><span id="goalProteinBar" style="width:0%"></span></div></div>
+        <div class="goal-row"><div><span>Carboidrati</span><b id="goalCarbsText">0 / 220 g</b></div><div class="progress-track"><span id="goalCarbsBar" style="width:0%"></span></div></div>
+        <div class="goal-row"><div><span>Fibre</span><b id="goalFibreText">0 / 28 g</b></div><div class="progress-track"><span id="goalFibreBar" style="width:0%"></span></div></div>
+        <p>Obiettivi indicativi: puoi considerarli come riferimenti flessibili, non come limiti da rispettare alla perfezione.</p></div>
       <div class="card span-12"><div class="cardhead"><h2>Diario alimentare</h2><span class="pill">Oggi</span></div><div id="mealList" class="meal-list"><p>Non hai ancora registrato pasti oggi.</p></div></div>
     </div>
   </div>
@@ -418,6 +441,12 @@ $('#foodDate').textContent=new Date().toLocaleDateString('it-IT',{day:'numeric',
 function renderFoodDiary(){
  let meals=dayMeals();let sum=meals.reduce((a,m)=>({kcal:a.kcal+(+m.kcal||0),protein:a.protein+(+m.protein||0),carbs:a.carbs+(+m.carbs||0),fibre:a.fibre+(+m.fibre||0)}),{kcal:0,protein:0,carbs:0,fibre:0});
  $('#totalKcal').textContent=Math.round(sum.kcal);$('#totalProtein').textContent=sum.protein.toFixed(1)+' g';$('#totalCarbs').textContent=sum.carbs.toFixed(1)+' g';$('#totalFibre').textContent=sum.fibre.toFixed(1)+' g';
+ const targets=[['Kcal',sum.kcal,1800,'kcal'],['Protein',sum.protein,95,'g'],['Carbs',sum.carbs,220,'g'],['Fibre',sum.fibre,28,'g']];
+ targets.forEach(([key,value,target,unit])=>{
+  const text=$('#goal'+key+'Text'),bar=$('#goal'+key+'Bar');
+  if(text)text.textContent=(key==='Kcal'?Math.round(value):value.toFixed(1))+' / '+target+' '+unit;
+  if(bar)bar.style.width=Math.min(100,(value/target)*100)+'%';
+ });
  $('#mealList').innerHTML=meals.length?meals.map(m=>`<div class="meal-row"><div><strong>${esc(m.name)}</strong><small>${esc(m.type||'Pasto')} · ${Math.round(m.kcal)} kcal · P ${m.protein} g · C ${m.carbs||0} g · fibre ${m.fibre} g</small></div><button class="remove" data-remove-meal="${m.id}">Rimuovi</button></div>`).join(''):'<p>Non hai ancora registrato pasti oggi.</p>';
  document.querySelectorAll('[data-remove-meal]').forEach(b=>b.addEventListener('click',()=>{let d=foodData();d.meals=d.meals.filter(m=>m.id!==b.dataset.removeMeal);saveFood(d);renderFoodDiary()}));
 }
