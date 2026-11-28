@@ -100,6 +100,15 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
 .home-tile b{display:block;font-size:24px;letter-spacing:-.8px;margin:5px 0 2px}.home-tile span{font-size:12px;color:var(--muted)}
 .stack>*{margin-bottom:16px}
 @media(max-width:700px){.home-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-day em{font-size:8px}.routine-grid{grid-template-columns:1fr}}
+
+.figbox svg,.lib-card svg{width:100%;height:auto;max-height:230px;background:#edf3ec;border-radius:16px;display:block}.figbox{margin:14px 0 4px}.figbox:empty{display:none}
+.lib-card{border:1px solid var(--line);border-radius:18px;padding:12px;background:#fff;display:grid;gap:10px;align-content:start}
+.lib-body{display:grid;gap:6px}.lib-body strong{font-size:14px}.lib-body p{margin:0}.lib-body small{font-size:12px;color:#59645b}.lib-body .muted{color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.pm-row{display:grid;grid-template-columns:62px 1fr 62px;gap:6px;align-items:center;margin-bottom:6px}.pm-row small{font-size:11px;color:var(--muted)}
+.pm-row input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fbfcfa;min-width:0;font:inherit;font-size:12px}
+
+.vchip{font-size:11px;padding:6px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--muted)}.vchip.on{background:var(--green2);color:var(--green);border-color:#d5e2d5;font-weight:700}
 </style>
 </head>
 <body>
@@ -139,6 +148,7 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
         <button class="btn secondary" id="todayWorkoutSave">Conferma scelta</button>
       </div>
     </div>
+    <div class="card span-12" id="homeMeals"></div>
     <div class="home-tiles">
       <button class="home-tile" data-page="food"><small>Calorie</small><b id="hKcal">0</b><span id="hKcalS">su 1.800 kcal</span></button>
       <button class="home-tile" id="hWaterBtn"><small>Acqua</small><b id="hWater">0</b><span>bicchieri · tocca per +1</span></button>
@@ -160,13 +170,13 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
     <details class="fold"><summary>Modifica la settimana tipo</summary><div class="weekly-plan"><label><span><b>Lunedì</b></span><select data-plan-day="mon"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Martedì</b></span><select data-plan-day="tue"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Mercoledì</b></span><select data-plan-day="wed"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Giovedì</b></span><select data-plan-day="thu"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Venerdì</b></span><select data-plan-day="fri"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Sabato</b></span><select data-plan-day="sat"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Domenica</b></span><select data-plan-day="sun"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label></div><button class="btn line" id="customizeWorkout">Personalizza le serie</button></details>
   </div>
   <div id="training-library" class="training-panel" hidden>
-    <div class="card"><div class="cardhead"><h2>Libreria esercizi</h2><span class="pill">Illustrazioni schematiche</span></div><div class="exercise-grid" id="exerciseLibrary"></div></div>
+    <div class="card"><div class="cardhead"><h2>Libreria esercizi</h2><span class="pill">Animazioni</span></div><div class="training-tabs" id="libFilters"></div><div class="exercise-grid" id="exerciseLibrary"></div></div>
   </div>
   <div id="training-history" class="training-panel" hidden><div class="card"><div class="cardhead"><h2>Storico allenamenti</h2><span class="pill">Progressione</span></div><div id="workoutHistory"><p>Completa una sessione per iniziare a costruire il tuo storico.</p></div></div></div>
   <div class="card" id="activeSession" hidden style="margin-top:16px">
     <div class="cardhead"><div><div class="eyebrow" id="sessionEyebrow">SESSIONE IN CORSO</div><h2 id="sessionTitle">Workout</h2></div><button class="btn line" id="closeSession">Chiudi</button></div>
     <div class="timerbox"><div class="timer-label" id="timerLabel">Pronta?</div><div class="timer-number" id="timerNumber">00:45</div><div id="timerProgress" class="progress-track"><span style="width:0%"></span></div><p id="timerInstruction">Segui le istruzioni e ascolta il tuo corpo.</p><div class="timer-controls"><button class="btn" id="timerStart">Avvia</button><button class="btn secondary" id="timerPause">Pausa</button><button class="btn line" id="timerNext">Salta</button></div></div>
-    <div class="exercise-instruction"><strong id="currentExercise">—</strong><p id="currentCue">—</p></div>
+    <div id="figBox" class="figbox"></div><div class="exercise-instruction"><strong id="currentExercise">—</strong><p id="currentCue">—</p></div>
     <div class="actionrow"><button class="btn secondary" id="finishSession">Termina e salva sessione</button></div>
   </div>
 </section>
@@ -275,7 +285,7 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
 <nav class="mobile-nav" id="mobileNav">
   <button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="training"><span>◌</span>Sport</button><button data-page="food"><span>♧</span>Cibo</button><button data-page="wellbeing"><span>☼</span>Benessere</button><button data-page="progress"><span>↗</span>Progressi</button>
 </nav>
-<footer>Bloom · Wellness, every day. · versione 3</footer>
+<footer>Bloom · Wellness, every day. · versione 5</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modalback" id="welcomeModal"><div class="modal"><div class="eyebrow">BENVENUTA/O IN BLOOM</div><h2>Cominciamo da te.</h2><p>Imposta le informazioni essenziali. Potrai modificarle quando vuoi.</p><form id="welcomeForm" class="profile-grid"><div class="field full"><label for="welcomeName">Come ti chiami?</label><input id="welcomeName" placeholder="Il tuo nome"></div><div class="field full"><label for="welcomeFocus">Qual è la tua priorità?</label><select id="welcomeFocus"><option value="">Scegli ciò che conta di più</option><option>Sentirmi più energica/o</option><option>Costruire una routine equilibrata</option><option>Migliorare forza e mobilità</option><option>Organizzare alimentazione e pasti</option><option>Monitorare il mio benessere</option></select></div></form><div class="modalfoot"><button class="btn line" id="skipWelcome">Più tardi</button><button class="btn" id="saveWelcome">Iniziamo</button></div></div></div>
@@ -664,9 +674,9 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventL
 // ===== Riorganizzazione Home + Allenamento =====
 workouts.glutes.ids=['squat','hip','rdl','kick','clam','deadbug','plank'];
 workouts.upper.ids=['bandrow','pullapart','bandpress','curl','triceps','deadbug','plank'];
-const DONEKEY='bloom.done.v1';
-const doneMap=()=>{try{return JSON.parse(localStorage.getItem(DONEKEY)||'{}')||{}}catch(e){return {}}};
-const isDone=k=>!!doneMap()[k];
+var DONEKEY='bloom.done.v1';
+function doneMap(){try{return JSON.parse(localStorage.getItem(DONEKEY)||'{}')||{}}catch(e){return {}}}
+function isDone(k){return !!doneMap()[k]}
 function setDone(k,v){const m=doneMap();if(v)m[k]=1;else delete m[k];localStorage.setItem(DONEKEY,JSON.stringify(m))}
 const kd=k=>new Date(k+'T12:00:00');
 function setOverride(k,v){let a={};try{a=JSON.parse(localStorage.getItem(TODAY_OVERRIDE_KEY)||'{}')||{}}catch(e){}a[k]=v;localStorage.setItem(TODAY_OVERRIDE_KEY,JSON.stringify(a))}
@@ -725,7 +735,6 @@ $('#customizeWorkout').addEventListener('click',renderSchede);
 renderSchede();renderTraining();renderHomeWeek();renderHomeStats();updateProfileUI();renderTodayWorkout();
 
 // ===== Efficienza: schede nel giorno, acqua rapida, pasti recenti, peso =====
-function exList(key){const w=workouts[key],n=w.ids.length;return '<div style="margin:6px 0 4px">'+w.ids.map((id,j)=>{const e=exercises[id];return (j===n-2?'<div class="smallcap" style="margin-top:10px">Finale core</div>':'')+`<div class="tr-ex"><b>${e.name}</b><span>${e.sets} × ${e.reps}</span></div>`}).join('')+'</div><p class="note">Elastici · circa '+(key==='upper'?'30–40':'35–45')+' min</p>'}
 $('#hWaterBtn').addEventListener('click',()=>{let [a,k,d]=todayData();d.water=(d.water||0)+1;writeData(a);renderWellbeing();renderScore();renderHomeStats();toast('Bicchiere aggiunto: '+d.water+' oggi.')});
 function renderRecent(){const seen=new Set(),out=[];foodData().meals.slice().reverse().forEach(m=>{const n=(m.name||'').trim();if(n&&!seen.has(n)&&out.length<8){seen.add(n);out.push(m)}});window._recent=out;$('#recentMeals').innerHTML=out.length?'<span class="smallcap" style="width:100%">Aggiungi di nuovo</span>'+out.map((m,i)=>`<button type="button" class="btn line" data-recent="${i}" style="font-size:12px;padding:7px 10px">${esc(m.name.length>26?m.name.slice(0,26)+'…':m.name)}</button>`).join(''):''}
 const _rfd=renderFoodDiary;renderFoodDiary=function(){_rfd();renderRecent()};
@@ -743,5 +752,133 @@ function renderWeight(){
 $('#wSave').addEventListener('click',()=>{const x=parseFloat($('#wIn').value.replace(',','.'));if(!(x>30&&x<200)){toast('Inserisci un peso valido, es. 58,4.');return}const w=wData();w[dateKey()]=x;localStorage.setItem(WKG,JSON.stringify(w));$('#wIn').value='';renderWeight();toast('Peso salvato.')});
 const _rp=renderProgress;renderProgress=function(){_rp();renderWeight()};
 renderRecent();renderWeight();renderTraining();
+
+// ===== v4: figure animate, libreria, pasti pianificati =====
+const POSES={
+squat:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,68,28,77,27,70,29,79,28],[70,27,64,34,46,52,70,54,60,70,73,54,63,70,74,38,83,38,76,39,85,39]],
+hip:[[12,66,20,67,42,68,58,52,66,68,61,52,69,68,32,69,44,69,32,69,46,69],[12,66,20,67,44,52,60,52,66,68,63,52,69,68,32,69,44,69,32,69,46,69]],
+kick:[[80,33,70,38,38,42,38,68,20,70,41,68,23,70,70,54,70,70,73,54,73,70],[80,33,70,38,38,42,38,68,20,70,12,44,12,30,70,54,70,70,73,54,73,70]],
+clam:[[12,57,22,60,46,60,64,56,46,64,66,57,48,65,14,66,15,59,34,52,44,59],[12,57,22,60,46,60,64,56,46,64,60,42,48,65,14,66,15,59,34,52,44,59]],
+rdl:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,62,34,62,46,64,34,64,46],[70,33,62,36,42,44,50,58,52,70,53,58,55,70,63,48,63,60,65,48,65,60]],
+plank:[[79,42,70,46,44,53,30,62,16,70,33,62,19,70,70,68,84,69,73,68,87,69],[79,41,70,45,44,51,30,61,16,70,33,61,19,70,70,68,84,69,73,68,87,69]],
+deadbug:[[12,66,22,68,46,68,46,48,66,48,48,48,68,48,22,52,22,38,24,52,24,38],[12,66,22,68,46,68,46,48,66,48,62,62,78,66,22,52,22,38,12,58,4,66]],
+crunch:[[14,65,22,67,44,68,60,52,68,68,63,52,71,68,20,58,15,64,22,57,17,63],[23,53,30,59,44,68,60,52,68,68,63,52,71,68,25,50,20,55,27,50,22,56]],
+bird:[[80,33,70,38,38,42,38,68,20,70,41,68,23,70,70,54,70,70,73,54,73,70],[80,33,70,38,38,42,38,68,20,70,24,43,10,44,70,54,70,70,82,36,94,35]],
+bandrow:[[70,21,64,29,50,45,52,58,52,70,55,58,55,70,76,34,88,36,78,34,90,36],[70,21,64,29,50,45,52,58,52,70,55,58,55,70,58,40,70,38,60,40,72,38]],
+pullapart:[[60,14,60,22,60,42,56,57,54,70,64,57,66,70,53,26,59,25,67,26,61,25],[60,14,60,22,60,42,56,57,54,70,64,57,66,70,44,23,30,22,76,23,90,22]],
+bandpress:[[60,14,60,22,60,42,56,57,54,70,64,57,66,70,46,24,46,10,74,24,74,10],[60,14,60,22,60,42,56,57,54,70,64,57,66,70,54,4,52,-10,66,4,68,-10]],
+curl:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,61,34,64,45,63,34,66,45],[61,15,60,23,58,43,60,57,58,70,63,57,61,70,61,34,68,23,63,34,70,23]],
+triceps:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,63,9,53,13,65,9,55,13],[61,15,60,23,58,43,60,57,58,70,63,57,61,70,63,8,63,-8,65,8,65,-8]]};
+const EXTRA={
+hip:{cat:'glutei',band:'Forte, sopra le ginocchia',tip:'Non inarcare la schiena in alto: la spinta viene dai glutei.'},
+squat:{cat:'gambe',band:'Medio, sopra le ginocchia',tip:'Non far cedere le ginocchia verso l’interno.'},
+kick:{cat:'glutei',band:'Leggero o medio, sotto il piede',tip:'Non ruotare il bacino: sali solo fin dove resta stabile.'},
+clam:{cat:'glutei',band:'Leggero o medio, sopra le ginocchia',tip:'Piedi uniti e bacino fermo: si apre solo il ginocchio.'},
+rdl:{cat:'gambe',band:'Medio, sotto i piedi',tip:'La schiena resta piatta: il movimento parte dal bacino.'},
+plank:{cat:'core',band:'Nessuno',tip:'Non far cadere il bacino né alzarlo troppo.'},
+deadbug:{cat:'core',band:'Nessuno',tip:'Se la zona lombare si stacca dal pavimento, riduci l’ampiezza.'},
+crunch:{cat:'core',band:'Nessuno',tip:'Sali con l’addome, senza tirare il collo con le mani.'},
+bird:{cat:'core',band:'Nessuno',tip:'Evita di ruotare il bacino mentre allunghi braccio e gamba.'},
+bandrow:{cat:'schiena',band:'Medio',tip:'Non alzare le spalle verso le orecchie mentre tiri.'},
+pullapart:{cat:'schiena',band:'Leggero',tip:'Braccia ferme: muovi solo le scapole.'},
+bandpress:{cat:'spalle',band:'Leggero',tip:'Costole chiuse: non inarcare la schiena mentre spingi.'},
+curl:{cat:'braccia',band:'Medio',tip:'Gomiti fermi ai fianchi, niente slancio con il busto.'},
+triceps:{cat:'braccia',band:'Leggero',tip:'Gomiti vicini alla testa, senza allargarli.'}};
+Object.keys(EXTRA).forEach(k=>Object.assign(exercises[k],EXTRA[k]));
+function figSvg(id){
+ const q=POSES[id];if(!q)return '';const A=q[0],B=q[1];
+ const near=a=>`M${a[2]} ${a[3]}L${a[4]} ${a[5]}L${a[6]} ${a[7]}L${a[8]} ${a[9]}M${a[2]} ${a[3]}L${a[14]} ${a[15]}L${a[16]} ${a[17]}`;
+ const far=a=>`M${a[4]} ${a[5]}L${a[10]} ${a[11]}L${a[12]} ${a[13]}M${a[2]} ${a[3]}L${a[18]} ${a[19]}L${a[20]} ${a[21]}`;
+ const an=(n,x,y)=>`<animate attributeName="${n}" values="${x};${x};${y};${y};${x}" keyTimes="0;.15;.5;.65;1" dur="3.2s" repeatCount="indefinite"/>`;
+ return `<svg viewBox="0 -14 120 96" role="img" aria-label="${exercises[id].name}"><path d="M4 72H116" stroke="#cfd8cc" stroke-width="2" stroke-linecap="round"/><path d="${far(A)}" fill="none" stroke="#a9bda9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${an('d',far(A),far(B))}</path><path d="${near(A)}" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${an('d',near(A),near(B))}</path><circle r="5.5" cx="${A[0]}" cy="${A[1]}" fill="var(--green)">${an('cx',A[0],B[0])}${an('cy',A[1],B[1])}</circle></svg>`;
+}
+let libCat='tutti';
+renderLibrary=function(){
+ const cats=[['tutti','Tutti'],['glutei','Glutei'],['gambe','Gambe'],['core','Core'],['schiena','Schiena'],['spalle','Spalle'],['braccia','Braccia']];
+ $('#libFilters').innerHTML=cats.map(c=>`<button class="${libCat===c[0]?'active':''}" data-lib="${c[0]}">${c[1]}</button>`).join('');
+ const use=id=>!VAR?'':['glutes','upper'].map(k=>{const v=VAR[k].map((a,i)=>a.includes(id)?'V'+(i+1):'').filter(Boolean);return v.length?(k==='glutes'?'Forza A ':'Forza B ')+v.join(', '):''}).filter(Boolean).join(' · ');
+ $('#exerciseLibrary').innerHTML=Object.entries(exercises).filter(([id,e])=>libCat==='tutti'||e.cat===libCat).map(([id,e])=>`<div class="lib-card">${figSvg(id)}<div class="lib-body"><strong>${e.name}</strong><div class="chips"><span class="pill">${e.area}</span><span class="pill">${e.sets} × ${e.reps}</span><span class="pill">recupero ${e.rest} s</span></div><p>${e.cue}</p><small><b>Elastico:</b> ${e.band}</small><small><b>Attenzione:</b> ${e.tip}</small>${use(id)?`<small class="muted">Nelle schede: ${use(id)}</small>`:''}</div></div>`).join('');
+};
+function updateFig(){const b=$('#figBox');if(!b)return;const st=session&&session.steps[session.index];const id=st&&session.kind==='workout'?Object.keys(exercises).find(k=>exercises[k].name===st.exercise):null;if((b.dataset.id||'')!==(id||'')){b.dataset.id=id||'';b.innerHTML=id?figSvg(id):''}}
+const _ss=showStep;showStep=function(){_ss();updateFig()};
+const _cs=$('#closeSession');
+document.addEventListener('click',e=>{const f=e.target.closest('[data-lib]');if(f){libCat=f.dataset.lib;renderLibrary()}});
+// --- pianificazione pasti ---
+const PMEALS=['Colazione','Spuntino','Pranzo','Cena'];
+const todayName=()=>weekdays[(new Date().getDay()+6)%7];
+function planDay(n){const v=(foodData().plan||{})[n];return v&&typeof v==='object'?v:{}}
+function savePlanFields(){const d=foodData();d.plan={};document.querySelectorAll('[data-fp]').forEach(i=>{const [day,m,f]=i.dataset.fp.split('|');d.plan[day]=d.plan[day]||{};d.plan[day][m]=d.plan[day][m]||{t:'',k:''};d.plan[day][m][f]=i.value.trim()});saveFood(d);renderHomeMeals()}
+renderPlanner=function(){const d=foodData();$('#weekPlanner').innerHTML=weekdays.map(day=>{const p=planDay(day);return `<div class="plan-day"><strong>${day}</strong>${PMEALS.map(m=>{const e=p[m]||{};return `<div class="pm-row"><small>${m}</small><input data-fp="${day}|${m}|t" value="${esc(e.t||'')}" placeholder="Cosa mangi"><input data-fp="${day}|${m}|k" type="number" min="0" value="${esc(e.k||'')}" placeholder="kcal"></div>`}).join('')}</div>`}).join('');$('#groceryInput').value=(d.groceries||[]).map(x=>typeof x==='string'?x:x.name).join('\n');renderGroceries()};
+function rebind(id,fn){const b=$('#'+id),nb=b.cloneNode(true);b.replaceWith(nb);nb.addEventListener('click',fn)}
+rebind('savePlan',()=>{savePlanFields();toast('Pianificazione salvata.')});
+rebind('generateGroceries',()=>{const d=foodData(),items=[];weekdays.forEach(day=>PMEALS.forEach(m=>{const e=(d.plan[day]||{})[m];if(e&&e.t)e.t.split(/[,;+]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!items.includes(x))items.push(x)})}));$('#groceryInput').value=items.join('\n');toast('Bozza generata dai pasti pianificati: controlla e correggi.')});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.fp)savePlanFields()});
+function renderHomeMeals(){
+ const box=$('#homeMeals'),day=todayName(),p=planDay(day),d=foodData(),k=dateKey(),rows=PMEALS.filter(m=>p[m]&&p[m].t);
+ if(!rows.length){box.innerHTML=`<div class="cardhead"><h2>Cosa mangi oggi</h2></div><p>Non hai ancora pianificato i pasti di ${day.toLowerCase()}.</p><button class="btn secondary" data-goplan>Pianifica la settimana</button>`;return}
+ const added=m=>d.meals.some(x=>x.date===k&&x.type===m&&x.name===p[m].t);
+ box.innerHTML=`<div class="cardhead"><h2>Cosa mangi oggi</h2><button class="btn secondary" data-addall>Aggiungi tutto al diario</button></div>`+rows.map(m=>`<div class="listrow"><div><strong>${m}</strong><small>${esc(p[m].t)}${p[m].k?' · '+esc(p[m].k)+' kcal':''}</small></div>${added(m)?'<span class="pill">✓ Nel diario</span>':`<button class="btn line" data-addplan="${m}">Aggiungi</button>`}</div>`).join('');
+}
+function addPlanMeal(m){const e=planDay(todayName())[m];if(!e||!e.t)return 0;const d=foodData(),k=dateKey();if(d.meals.some(x=>x.date===k&&x.type===m&&x.name===e.t))return 0;const prev=d.meals.slice().reverse().find(x=>x.name===e.t);d.meals.push({id:crypto.randomUUID(),date:k,name:e.t,type:m,kcal:e.k?+e.k:(prev?+prev.kcal||0:0),protein:prev?+prev.protein||0:0,carbs:prev?+prev.carbs||0:0,fibre:prev?+prev.fibre||0:0,description:e.t});saveFood(d);return 1}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-addplan]'),all=e.target.closest('[data-addall]');
+ if(a||all){const n=a?addPlanMeal(a.dataset.addplan):PMEALS.reduce((s,m)=>s+addPlanMeal(m),0);renderHomeMeals();renderHomeStats();renderFoodDiary();toast(n?'Aggiunto al diario. Le kcal mancanti si indicano nel planner.':'Già presente nel diario.');return}
+ if(e.target.closest('[data-goplan]')){go('food');foodTab('planner')}
+});
+const _go3=go;go=function(p){_go3(p);if(p==='home')renderHomeMeals()};
+renderLibrary();renderHomeMeals();
+
+// ===== v5: più esercizi + varianti delle schede =====
+Object.assign(POSES,{
+sbridge:[[12,66,20,67,44,52,60,52,66,68,63,52,69,68,32,69,44,69,32,69,46,69],[12,66,20,67,44,52,60,52,66,68,58,44,72,36,32,69,44,69,32,69,46,69]],
+latleg:[[60,14,60,22,60,42,56,57,56,70,64,57,64,70,53,32,52,44,67,32,68,44],[60,14,60,22,60,42,56,57,56,70,72,54,84,64,53,32,52,44,67,32,68,44]],
+bandwalk:[[60,14,60,22,60,44,57,58,55,70,63,58,65,70,52,32,60,30,68,32,60,30],[60,18,60,26,60,47,48,58,42,70,72,58,78,70,52,36,60,34,68,36,60,34]],
+lunge:[[60,15,60,23,58,43,60,57,58,70,63,57,61,70,60,34,62,45,62,34,64,45],[59,22,58,30,58,54,76,56,76,70,46,68,32,66,60,40,62,50,62,40,64,50]],
+sumo:[[60,14,60,22,60,42,52,57,48,70,68,57,72,70,52,32,58,38,68,32,62,38],[60,26,60,34,60,54,46,58,44,70,74,58,76,70,52,44,58,48,68,44,62,48]],
+calf:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,61,34,64,45,63,34,66,45],[61,9,60,17,58,37,60,51,58,70,63,51,61,70,61,28,64,39,63,28,66,39]],
+mountain:[[78,38,70,40,44,50,30,59,16,68,33,59,19,68,70,54,70,68,73,54,73,68],[78,38,70,40,44,50,58,53,50,64,33,59,19,68,70,54,70,68,73,54,73,68]],
+bicycle:[[22,54,28,58,46,68,60,56,70,60,64,64,82,62,22,48,24,54,24,48,26,54],[22,54,28,58,46,68,64,64,82,62,60,56,70,60,22,48,24,54,24,48,26,54]],
+legraise:[[14,66,22,68,46,68,64,68,82,68,64,69,83,69,32,69,44,69,34,69,46,69],[14,66,22,68,46,68,46,50,46,32,48,50,48,32,32,69,44,69,34,69,46,69]],
+superman:[[76,65,68,66,42,66,28,66,14,66,30,67,16,67,80,66,92,66,80,67,94,67],[76,57,68,60,42,66,28,62,14,56,30,63,16,57,80,56,92,50,80,57,94,51]],
+lat:[[60,14,60,22,60,42,56,57,54,70,64,57,66,70,50,6,44,-8,70,6,76,-8],[60,14,60,22,60,42,56,57,54,70,64,57,66,70,48,32,50,20,72,32,70,20]],
+facepull:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,70,25,82,24,72,26,84,25],[61,15,60,23,58,43,60,57,58,70,63,57,61,70,52,25,66,17,54,27,68,19]],
+lateral:[[60,14,60,22,60,42,56,57,54,70,64,57,66,70,53,32,52,44,67,32,68,44],[60,14,60,22,60,42,56,57,54,70,64,57,66,70,46,24,32,24,74,24,88,24]],
+frontraise:[[61,15,60,23,58,43,60,57,58,70,63,57,61,70,61,34,64,45,63,34,66,45],[61,15,60,23,58,43,60,57,58,70,63,57,61,70,70,24,82,23,72,25,84,24]],
+uprow:[[60,14,60,22,60,42,56,57,54,70,64,57,66,70,54,33,58,43,66,33,62,43],[60,14,60,22,60,42,56,57,54,70,64,57,66,70,44,23,54,28,76,23,66,28]],
+pushup:[[78,38,70,40,44,50,30,59,16,68,33,59,19,68,70,54,70,68,73,54,73,68],[78,50,70,52,44,56,30,62,16,68,33,62,19,68,62,58,70,68,65,58,73,68]],
+kickback:[[71,26,64,30,50,44,52,58,52,70,55,58,55,70,58,40,60,52,60,40,62,52],[71,26,64,30,50,44,52,58,52,70,55,58,55,70,58,40,42,42,60,40,44,43]]});
+const NEWX={
+sbridge:['Ponte glutei monolaterale',3,'10 per gamba',45,'Glutei','glutei','Nessuno','Sali con una gamba tesa verso l’alto, bacino allineato e stabile.','Non far cadere il bacino dal lato della gamba sollevata.'],
+latleg:['Abduzione laterale in piedi',3,'15 per lato',35,'Gluteo medio','glutei','Leggero o medio, alle caviglie','Appoggiati a un sostegno e porta la gamba di lato senza inclinare il busto.','Non oscillare con il busto: il movimento è piccolo e controllato.'],
+bandwalk:['Camminata laterale con elastico',3,'12 passi per lato',45,'Glutei','glutei','Medio, sopra le ginocchia','Mezzo squat e passi laterali ampi, mantenendo tensione sull’elastico.','Ginocchia in linea con le punte, senza farle cedere.'],
+lunge:['Affondo indietro',3,'10 per gamba',50,'Glutei e gambe','gambe','Facoltativo: leggero, sotto il piede davanti','Fai un passo indietro e scendi con il ginocchio dietro verso il pavimento.','Il peso resta sulla gamba davanti, busto alto.'],
+sumo:['Squat sumo con elastico',3,'12–15',50,'Glutei e interno coscia','gambe','Medio, sotto i piedi','Piedi larghi e punte in fuori, scendi dritta tenendo il petto aperto.','Spingi le ginocchia in fuori, nella direzione dei piedi.'],
+calf:['Rialzi sui polpacci',3,'15–20',35,'Polpacci','gambe','Nessuno','Sali in punta di piedi e scendi lentamente in 3 secondi.','Non rimbalzare: fai una pausa di un secondo in alto.'],
+mountain:['Mountain climber',3,'20–30 sec',40,'Core e spalle','core','Nessuno','In plank alto, porta alternando le ginocchia al petto senza muovere il bacino.','Bacino basso e stabile mentre porti il ginocchio avanti.'],
+bicycle:['Bicycle crunch',3,'12 per lato',35,'Addominali obliqui','core','Nessuno','Porta il gomito verso il ginocchio opposto ruotando il busto, non il collo.','Movimenti lenti: la rotazione parte dal busto.'],
+legraise:['Sollevamento gambe supina',3,'10–12',40,'Addome basso','core','Nessuno','Gambe tese verso l’alto, scendi lentamente senza staccare la zona lombare.','Se la schiena si inarca, piega leggermente le ginocchia.'],
+superman:['Superman',3,'10–12',35,'Schiena e glutei','schiena','Nessuno','A pancia in giù, solleva braccia e gambe insieme e fai una pausa.','Sguardo verso il pavimento, senza inarcare il collo.'],
+lat:['Lat pulldown con elastico',3,'12',45,'Dorsali','schiena','Medio, ancorato in alto','Tira l’elastico verso il petto portando i gomiti lungo i fianchi.','Spalle lontane dalle orecchie, senza spingere il petto in fuori.'],
+facepull:['Face pull con elastico',3,'15',40,'Spalle posteriori e schiena','schiena','Leggero, all’altezza del viso','Tira verso il viso aprendo i gomiti e stringendo le scapole.','Non inclinarti indietro: il busto resta fermo.'],
+lateral:['Alzate laterali con elastico',3,'12–15',40,'Spalle','spalle','Leggero, sotto i piedi','Solleva le braccia di lato fino all’altezza delle spalle, gomiti morbidi.','Non salire con le spalle verso le orecchie.'],
+frontraise:['Alzate frontali con elastico',3,'12',40,'Spalle anteriori','spalle','Leggero, sotto i piedi','Porta le braccia davanti fino all’altezza delle spalle e scendi piano.','Evita di dondolare il busto per prendere slancio.'],
+uprow:['Tirata al mento con elastico',3,'12',40,'Spalle e trapezio','spalle','Leggero o medio, sotto i piedi','Tira verso l’alto guidando con i gomiti, fino all’altezza del petto.','Non salire oltre l’altezza delle spalle se senti fastidio.'],
+pushup:['Push-up (anche sulle ginocchia)',3,'8–10',50,'Petto, spalle e tricipiti','braccia','Facoltativo, dietro la schiena','Scendi con i gomiti a 45° dal busto, corpo in linea.','Bacino allineato: non lasciarlo cadere né alzarlo.'],
+kickback:['Tricipiti kickback con elastico',3,'12–15',40,'Tricipiti','braccia','Leggero, sotto il piede','Busto inclinato e gomito fermo: estendi l’avambraccio all’indietro.','Il gomito resta alto e fermo, si muove solo l’avambraccio.']};
+Object.entries(NEWX).forEach(([id,a])=>{exercises[id]={name:a[0],sets:a[1],reps:a[2],rest:a[3],area:a[4],cat:a[5],band:a[6],cue:a[7],tip:a[8]}});
+var VAR={
+glutes:[['squat','hip','rdl','kick','clam','deadbug','plank'],['lunge','sbridge','sumo','bandwalk','calf','legraise','bird'],['sumo','hip','rdl','latleg','kick','bicycle','plank'],['lunge','squat','sbridge','clam','calf','mountain','deadbug']],
+upper:[['bandrow','pullapart','bandpress','curl','triceps','deadbug','plank'],['lat','lateral','pushup','facepull','kickback','bird','bicycle'],['bandrow','uprow','bandpress','superman','curl','mountain','legraise'],['facepull','frontraise','pushup','lat','triceps','crunch','plank']]};
+var VN={glutes:['Classica','Unilaterale','Sumo e glutei','Gambe e polpacci'],upper:['Classica','Spalle e petto','Schiena e core','Spalle e braccia']};
+var VK='bloom.variant.v1';
+function vStore(){try{return JSON.parse(localStorage.getItem(VK)||'{}')||{}}catch(e){return {}}}
+function weekNo(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function variantIdx(k){const s=vStore()[k],w=weekNo(new Date());return s&&s.w===w?s.i:w%4}
+function applyVariants(){['glutes','upper'].forEach(k=>{const i=variantIdx(k);workouts[k].ids=VAR[k][i].slice();workouts[k].title=(k==='glutes'?'Forza A':'Forza B')+' · V'+(i+1)})}
+function setVariant(k,i){const s=vStore();s[k]={w:weekNo(new Date()),i};localStorage.setItem(VK,JSON.stringify(s));applyVariants();renderTraining()}
+function exList(key){if(!VAR||!VN)return '';const w=workouts[key],n=w.ids.length,cur=variantIdx(key);
+ return `<div class="chips" style="margin:10px 0 6px">${VAR[key].map((_,i)=>`<button type="button" class="vchip${i===cur?' on':''}" data-var="${key}|${i}">V${i+1} · ${VN[key][i]}</button>`).join('')}</div><p class="note" style="margin:0 0 6px">La versione cambia da sola ogni settimana: puoi sceglierne un’altra quando vuoi.</p><div style="margin:6px 0 4px">`+w.ids.map((id,j)=>{const e=exercises[id];return (j===n-2?'<div class="smallcap" style="margin-top:10px">Finale core</div>':'')+`<div class="tr-ex"><b>${e.name}</b><span>${e.sets} × ${e.reps}</span></div>`}).join('')+'</div><p class="note">Elastici · circa '+(key==='upper'?'30–40':'35–45')+' min</p>'}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-var]');if(v){const [k,i]=v.dataset.var.split('|');setVariant(k,+i)}});
+applyVariants();renderLibrary();renderTraining();
 </script>
 </body></html>
