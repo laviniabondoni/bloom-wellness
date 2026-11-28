@@ -83,6 +83,23 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
 .today-workout-chooser{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .today-workout-chooser label{font-size:12px;color:var(--muted);width:100%}
 .today-workout-chooser select{min-width:180px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:10px;font:inherit}
+
+.tr-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tr-day{border:1px solid var(--line);background:#f7f8f5;border-radius:14px;padding:9px 2px;text-align:center;color:var(--ink);min-width:0}
+.tr-day small{display:block;font-size:10px;color:var(--muted)}.tr-day b{display:block;font-size:14px;margin:2px 0}
+.tr-day em{display:block;font-style:normal;font-size:9px;line-height:1.2;color:var(--green);min-height:22px;overflow-wrap:anywhere}
+.tr-day.sel{border-color:var(--green);background:var(--green2)}.tr-day.today small{color:var(--green);font-weight:800}
+.tr-day.done:after{content:"✓";display:block;font-size:11px;color:var(--green);font-weight:800}
+.tr-detail h2{font-size:20px}
+.tr-ex{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.tr-ex:last-child{border:0}.tr-ex span{color:var(--muted);white-space:nowrap}
+details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fbfcfa}details.fold summary{cursor:pointer;font-weight:700;font-size:14px}
+.routine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.routine-grid .btn{text-align:left}
+.home-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-column:span 12}
+.home-tile{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:15px;color:var(--ink);box-shadow:var(--shadow)}
+.home-tile small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px;font-weight:750}
+.home-tile b{display:block;font-size:24px;letter-spacing:-.8px;margin:5px 0 2px}.home-tile span{font-size:12px;color:var(--muted)}
+.stack>*{margin-bottom:16px}
+@media(max-width:700px){.home-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-day em{font-size:8px}.routine-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -105,9 +122,8 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
 </aside>
 <main>
 <section class="page active" id="page-home">
-  <div class="pagehead"><div><div class="eyebrow" id="greeting">IL TUO SPAZIO QUOTIDIANO</div><h1>Una giornata alla volta.</h1><p class="sub">Piccole attenzioni, un equilibrio che cresce.</p></div><span class="pill">✦ Il tuo riepilogo</span></div>
+  <div class="pagehead"><div><div class="eyebrow" id="greeting"></div><h1 id="profileName">Ciao!</h1><p class="sub">Ecco la tua giornata.</p></div><span class="pill">Equilibrio <b id="wellnessScore">—</b></span></div>
   <div class="grid">
-    <div class="card hero span-12"><div class="hero-inner"><div><div class="smallcap">Daily wellness score</div><h2>Il benessere non è una gara.</h2><p>Qui troverai una panoramica dei tuoi progressi, costruita sulle attività che scegli di monitorare.</p><span class="pill">Il tuo andamento quotidiano</span></div><div class="score"><div class="score-content"><b id="wellnessScore">—</b><span>oggi</span></div></div></div></div>
     <div class="card span-12 today-workout-card" id="todayWorkoutCard">
       <div class="cardhead"><div><div class="eyebrow">IL TUO PIANO DI OGGI</div><h2 id="todayWorkoutTitle">Oggi: Upper body</h2></div><span class="pill" id="todayWorkoutDay">Lunedì</span></div>
       <p id="todayWorkoutDescription">Una scheda pensata per te, da adattare liberamente a come ti senti oggi.</p>
@@ -118,64 +134,33 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
       <div id="todayWorkoutChooser" hidden class="today-workout-chooser">
         <label for="todayWorkoutSelect">Scegli cosa preferisci fare oggi</label>
         <select id="todayWorkoutSelect">
-          <option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option>
+          <option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option>
         </select>
         <button class="btn secondary" id="todayWorkoutSave">Conferma scelta</button>
       </div>
     </div>
-    <div class="card span-8"><div class="cardhead"><h2>La tua settimana</h2><span class="pill">Calendario</span></div><div class="week" id="weekStrip"></div><div class="actionrow"><button class="btn secondary" id="addEventBtn">+ Aggiungi impegno</button></div><div id="todayEvents" class="listrow" style="display:none"></div><p>Segna gli appuntamenti e le attività che vuoi ricordare.</p></div>
-    <div class="card span-4"><div class="cardhead"><h2>Il tuo profilo</h2><span>✳</span></div><div class="metric"><div class="metric-icon">☺</div><div><strong id="profileName">Ciao!</strong><small>Personalizza il tuo spazio</small></div></div><div class="actionrow"><button class="btn secondary" data-open-profile>Configura profilo</button></div></div>
-    <div class="card span-12">
-      <div class="cardhead"><h2>Da dove vuoi iniziare?</h2><span class="pill">Accesso rapido</span></div>
-      <p>Le cose importanti, a portata di mano. Scegli cosa vuoi registrare o consultare oggi.</p>
-      <div class="quick-actions">
-        <button class="quick-action" data-page="training"><span class="quick-icon">◌</span><strong>Inizia un allenamento</strong><small>Forza, glutei, core e mobilità</small></button>
-        <button class="quick-action" data-page="food"><span class="quick-icon">♧</span><strong>Registra un pasto</strong><small>Diario, calorie e macronutrienti</small></button>
-        <button class="quick-action" data-page="wellbeing"><span class="quick-icon">☼</span><strong>Come stai oggi?</strong><small>Sonno, idratazione e umore</small></button>
-        <button class="quick-action" data-page="progress"><span class="quick-icon">↗</span><strong>Guarda i progressi</strong><small>Il tuo andamento nel tempo</small></button>
-      </div>
+    <div class="home-tiles">
+      <button class="home-tile" data-page="food"><small>Calorie</small><b id="hKcal">0</b><span id="hKcalS">su 1.800 kcal</span></button>
+      <button class="home-tile" id="hWaterBtn"><small>Acqua</small><b id="hWater">0</b><span>bicchieri · tocca per +1</span></button>
+      <button class="home-tile" data-page="wellbeing"><small>Sonno</small><b id="hSleep">—</b><span>ore stanotte</span></button>
+      <button class="home-tile" data-page="wellbeing"><small>Abitudini</small><b id="hHab">0/0</b><span>completate</span></button>
     </div>
+    <div class="card span-12"><div class="cardhead"><h2>La tua settimana</h2><button class="btn secondary" data-page="training">Apri il piano</button></div><div class="tr-week" id="homeWeek"></div></div>
   </div>
+  <div class="week" id="weekStrip" hidden></div>
 </section>
 <section class="page" id="page-training">
-  <div class="pagehead"><div><div class="eyebrow">FORZA, MOVIMENTO, COSTANZA</div><h1>Allenamento</h1><p class="sub">Un po' più di forza, una sessione alla volta.</p></div><span class="pill">Focus glutei + core</span></div>
-  <div class="training-tabs" id="trainingTabs"><button class="active" data-training-tab="plans">Le mie schede</button><button data-training-tab="library">Esercizi</button><button data-training-tab="mobility">Mobilità</button><button data-training-tab="history">Storico</button></div>
-  <div id="training-plans" class="training-panel">
-    <div class="card today-workout-card training-today-card" id="trainingTodayCard">
-    <div class="cardhead"><div><div class="eyebrow">IL TUO PIANO DI OGGI</div><h2 id="trainingTodayTitle">Oggi: Upper body</h2></div><span class="pill" id="trainingTodayDay">Oggi</span></div>
-    <p id="trainingTodayDescription">La tua proposta di allenamento per oggi.</p>
-    <div class="today-workout-actions">
-      <button class="btn" id="trainingTodayStart">Apri la scheda</button>
-      <button class="btn secondary" id="trainingTodayChange">Oggi faccio altro</button>
-    </div>
-    <div id="trainingTodayChooser" hidden class="today-workout-chooser">
-      <label for="trainingTodaySelect">Scegli cosa preferisci fare oggi</label>
-      <select id="trainingTodaySelect">
-        <option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates reformer</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option>
-      </select>
-      <button class="btn secondary" id="trainingTodaySave">Conferma scelta</button>
-    </div>
-    <p class="muted-note">Puoi cambiare programma ogni volta che vuoi: la modifica vale solo per oggi.</p>
-  </div>
-  <div class="grid">
-      <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT A · GLUTEI</div><h3>Glute strength</h3><p>Focus su forza e progressione dei glutei, con esercizi per tutta la catena inferiore.</p><span class="pill">35–45 min</span><span class="pill">Elastici / corpo libero</span><div class="actionrow"><button class="btn" data-start-workout="glutes">Inizia allenamento</button></div></div></div>
-      <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT B · ADDOME</div><h3>Core & stability</h3><p>Stabilità del core, controllo e lavoro addominale senza trascurare la schiena.</p><span class="pill">25–35 min</span><span class="pill">Corpo libero</span><div class="actionrow"><button class="btn" data-start-workout="core">Inizia allenamento</button></div></div></div>
-      <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT C · UPPER BODY</div><h3>Upper body & pole strength</h3><p>Braccia, spalle e schiena per costruire forza e controllo utili anche nella pole dance.</p><span class="pill">25–35 min</span><span class="pill">Elastici + corpo libero</span><div class="actionrow"><button class="btn" data-start-workout="upper">Inizia allenamento</button></div></div></div>
-      <div class="card span-6"><div class="workout-card"><div class="eyebrow">WORKOUT D · FULL BODY</div><h3>Lower body + core</h3><p>Una sessione combinata per gambe, glutei e addominali.</p><span class="pill">35–40 min</span><span class="pill">Elastici</span><div class="actionrow"><button class="btn" data-start-workout="combo">Inizia allenamento</button></div></div></div>
-      <div class="card span-6"><h2>Personalizza le schede</h2><p>Modifica serie, ripetizioni e recuperi. Puoi adattare la scheda al tempo e all'attrezzatura che hai.</p><div class="actionrow"><button class="btn secondary" id="customizeWorkout">Personalizza workout</button></div></div>
-    </div>
+  <div class="pagehead"><div><div class="eyebrow">FORZA, MOVIMENTO, COSTANZA</div><h1>Allenamento</h1><p class="sub">Un po’ più di forza, una sessione alla volta.</p></div><span class="pill" id="trWeekCount">—</span></div>
+  <div class="training-tabs" id="trainingTabs"><button class="active" data-training-tab="plans">Piano</button><button data-training-tab="library">Esercizi</button><button data-training-tab="history">Storico</button></div>
+  <div id="training-plans" class="training-panel stack">
+    <div class="card"><div class="cardhead"><h2>La tua settimana</h2><span class="pill">Tocca un giorno</span></div><div class="tr-week" id="trWeek"></div></div>
+    <div class="card tr-detail today-workout-card" id="trDetail"></div>
+    
+    <details class="fold" id="mobDetails"><summary>Mobilità e stretching (facoltativo)</summary><div class="routine-grid"><button class="btn secondary" data-start-routine="morning">Morning · 10 min</button><button class="btn secondary" data-start-routine="evening">Evening · 10 min</button><button class="btn secondary" data-start-routine="back">Schiena · 8 min</button><button class="btn secondary" data-start-routine="hips">Anche e bacino · 8 min</button><button class="btn secondary" data-start-routine="shoulders">Spalle · 8 min</button></div></details>
+    <details class="fold"><summary>Modifica la settimana tipo</summary><div class="weekly-plan"><label><span><b>Lunedì</b></span><select data-plan-day="mon"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Martedì</b></span><select data-plan-day="tue"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Mercoledì</b></span><select data-plan-day="wed"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Giovedì</b></span><select data-plan-day="thu"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Venerdì</b></span><select data-plan-day="fri"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Sabato</b></span><select data-plan-day="sat"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label><label><span><b>Domenica</b></span><select data-plan-day="sun"><option value="upper">Upper body</option><option value="lower">Lower body</option><option value="pole">Pole dance</option><option value="pilates">Pilates</option><option value="mobility">Mobilità</option><option value="walk">Camminata</option><option value="recovery">Recupero attivo</option><option value="rest">Riposo</option><option value="flex">Libero</option></select></label></div><button class="btn line" id="customizeWorkout">Personalizza le serie</button></details>
   </div>
   <div id="training-library" class="training-panel" hidden>
     <div class="card"><div class="cardhead"><h2>Libreria esercizi</h2><span class="pill">Illustrazioni schematiche</span></div><div class="exercise-grid" id="exerciseLibrary"></div></div>
-  </div>
-  <div id="training-mobility" class="training-panel" hidden>
-    <div class="grid">
-      <div class="card span-6"><div class="workout-card"><div class="eyebrow">10 MINUTI · INIZIO GIORNATA</div><h3>Morning mobility</h3><p>Movimenti dolci per risvegliare colonna, anche e spalle.</p><div class="actionrow"><button class="btn" data-start-routine="morning">Avvia routine</button></div></div></div>
-      <div class="card span-6"><div class="workout-card"><div class="eyebrow">10 MINUTI · FINE GIORNATA</div><h3>Evening unwind</h3><p>Una sequenza rilassante per ridurre la rigidità accumulata.</p><div class="actionrow"><button class="btn" data-start-routine="evening">Avvia routine</button></div></div></div>
-      <div class="card span-4"><h2>Schiena</h2><p>Mobilità toracica e movimento controllato.</p><button class="btn secondary" data-start-routine="back">Avvia · 8 min</button></div>
-      <div class="card span-4"><h2> anche e bacino</h2><p>Movimenti per anche e bacino.</p><button class="btn secondary" data-start-routine="hips">Avvia · 8 min</button></div>
-      <div class="card span-4"><h2>Spalle</h2><p>Mobilità delicata per spalle e parte alta.</p><button class="btn secondary" data-start-routine="shoulders">Avvia · 8 min</button></div>
-    </div>
   </div>
   <div id="training-history" class="training-panel" hidden><div class="card"><div class="cardhead"><h2>Storico allenamenti</h2><span class="pill">Progressione</span></div><div id="workoutHistory"><p>Completa una sessione per iniziare a costruire il tuo storico.</p></div></div></div>
   <div class="card" id="activeSession" hidden style="margin-top:16px">
@@ -202,7 +187,7 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
           </div>
           <button class="btn" id="estimateMeal" type="button">Aggiungi al diario</button>
         </form>
-        <p class="muted-note">Puoi salvare il pasto anche senza inserire i valori nutrizionali. Non serve l'AI.</p>
+        <div id="recentMeals" class="actionrow" style="margin:10px 0 0"></div><p class="muted-note">Puoi salvare il pasto anche senza inserire i valori nutrizionali. Non serve l'AI.</p>
         <div id="mealEstimate" hidden></div>
       </div>
       <div class="card span-5"><div class="cardhead"><h2>Riepilogo di oggi</h2><span class="pill" id="foodDate"></span></div>
@@ -247,7 +232,7 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
     <div class="card span-6"><div class="cardhead"><h2>Umore ed energia</h2><span>♡</span></div><form id="moodForm" class="wellness-form"><div class="field"><label for="mood">Come ti senti?</label><select id="mood"><option value="">Seleziona</option><option value="1">Giornata difficile</option><option value="2">Un po' giù</option><option value="3">Nella media</option><option value="4">Bene</option><option value="5">Molto bene</option></select></div><div class="field"><label for="energy">Livello di energia</label><select id="energy"><option value="">Seleziona</option><option value="1">Molto basso</option><option value="2">Basso</option><option value="3">Normale</option><option value="4">Buono</option><option value="5">Alto</option></select></div><div class="field full"><button class="btn" type="submit">Salva check-in</button></div></form></div>
     <div class="card span-6"><div class="cardhead"><h2>Idratazione</h2><span>♧</span></div><div class="metric"><div class="metric-icon">💧</div><div><strong class="water-count" id="waterCount">0</strong><small>bicchieri registrati oggi</small></div></div><div class="water-controls"><button id="waterMinus" aria-label="Rimuovi un bicchiere">−</button><button id="waterPlus">+ Aggiungi bicchiere</button></div><p>Il tuo obiettivo è configurabile: un bicchiere equivale a circa 250 ml, se questa misura ti è utile.</p></div>
     <div class="card span-6"><div class="cardhead"><h2>Abitudini di oggi</h2><span>✓</span></div><div id="habitList" class="habit-list"></div><div class="actionrow"><button class="btn secondary" id="addHabitBtn">+ Nuova abitudine</button></div></div>
-    <div class="card span-12"><h2>Il tuo riepilogo</h2><p id="wellbeingSummary">I dati che registri qui aggiorneranno il riepilogo giornaliero.</p><span class="pill">I dati restano su questo dispositivo</span></div>
+    <div class="card span-12"><div class="cardhead"><h2>Peso</h2><span class="pill">Obiettivo 55–56 kg</span></div><div class="event-form"><input id="wIn" inputmode="decimal" placeholder="Es. 58,4"><button class="btn" id="wSave">Salva peso di oggi</button></div><p id="wLast"></p></div><div class="card span-12"><h2>Il tuo riepilogo</h2><p id="wellbeingSummary">I dati che registri qui aggiorneranno il riepilogo giornaliero.</p><span class="pill">I dati restano su questo dispositivo</span></div>
   </div>
 </section>
 <section class="page" id="page-progress">
@@ -264,7 +249,7 @@ footer{color:#9aa197;font-size:11px;text-align:center;margin:35px 0 5px}
     <div class="card span-6"><div class="cardhead"><h2>Alimentazione</h2><span class="pill">Kcal stimate</span></div><div id="foodChart" class="chart"></div><div class="chart-legend"><span><i class="legend-dot"></i>Totale giornaliero stimato</span></div></div>
     <div class="card span-6"><div class="cardhead"><h2>Proteine e fibre</h2><span class="pill">Medie giornaliere</span></div><div id="macroSummary"></div></div>
     <div class="card span-6"><div class="cardhead"><h2>Benessere</h2><span class="pill">Diario</span></div><div id="wellbeingStats"></div></div>
-    <div class="card span-12"><div class="cardhead"><h2>Confronta i periodi</h2><span class="pill">Periodo attuale vs precedente</span></div><div id="periodComparison" class="compare-row"></div><p class="muted">Il confronto usa i dati disponibili nei due intervalli. Se non hai registrato qualcosa, non viene considerato come zero.</p></div>
+    <div class="card span-12"><div class="cardhead"><h2>Peso</h2><span class="pill">Obiettivo 55–56 kg</span></div><div id="weightChart"></div></div><div class="card span-12"><div class="cardhead"><h2>Confronta i periodi</h2><span class="pill">Periodo attuale vs precedente</span></div><div id="periodComparison" class="compare-row"></div><p class="muted">Il confronto usa i dati disponibili nei due intervalli. Se non hai registrato qualcosa, non viene considerato come zero.</p></div>
     <div class="card span-12"><div class="cardhead"><h2>Report settimanale</h2><button class="btn secondary" id="generateReport">Genera report</button></div><div id="weeklyReport" class="report"><h3>Il tuo riepilogo è pronto quando vuoi.</h3><p>Genera un report per vedere cosa hai registrato negli ultimi sette giorni, cosa è andato bene e un piccolo spunto per la settimana successiva.</p></div></div>
   </div>
 </section>
@@ -308,7 +293,7 @@ function saveProfile(obj){localStorage.setItem(KEY,JSON.stringify(obj));}
 function fillForm(p){for(const k of ['name','focus','level','equipment','foodPrefs','reminders']){let el=$('#'+k);if(el){if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]||''}}}
 function getForm(){return {name:$('#name').value.trim(),focus:$('#focus').value,level:$('#level').value,equipment:$('#equipment').value.trim(),foodPrefs:$('#foodPrefs').value.trim(),reminders:$('#reminders').checked}}
 function toast(msg){let t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-function updateProfileUI(){let p=readProfile();$('#profileName').textContent=p.name?`Ciao, ${p.name}!`:'Ciao!';$('#profileShortcut').textContent=p.name?p.name.charAt(0).toUpperCase():'☺';$('#greeting').textContent=p.name?`BENTORNATA/O, ${p.name.toUpperCase()}`:'IL TUO SPAZIO QUOTIDIANO';fillForm(p)}
+function updateProfileUI(){let p=readProfile();$('#profileName').textContent=p.name?`Ciao, ${p.name}!`:'Ciao!';$('#profileShortcut').textContent=p.name?p.name.charAt(0).toUpperCase():'☺';$('#greeting').textContent=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'}).format(new Date()).toUpperCase();fillForm(p)}
 function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function openProfile(){go('settings')}
@@ -345,7 +330,7 @@ function renderScore(){
  let score=parts.length?Math.round(parts.reduce((a,b)=>a+b,0)/parts.length*100):0;
  $('#wellnessScore').textContent=parts.length?score:'—';
 }
-function renderEvents(){
+function renderEvents(){return;
  let [all,k,d]=todayData();let box=$('#todayEvents');let ev=(d.events||[]).filter(e=>e.date===k);
  box.style.display=ev.length?'block':'none';box.innerHTML=ev.map(e=>`<div style="padding:5px 0"><strong>${e.title}</strong><small>${e.type}</small></div>`).join('');
  let strip=$('#weekStrip');[...strip.children].forEach((el,i)=>{let dt=new Date(today);let monday=(today.getDay()+6)%7;dt.setDate(today.getDate()-monday+i);let key=dateKey(dt);let has=Object.values(all).some(day=>(day.events||[]).some(e=>e.date===key));let mark=el.querySelector('em');if(mark)mark.textContent=key===k?'Oggi':(has?'•':'·')});
@@ -360,8 +345,8 @@ if($('#addEventBtn')) $('#addEventBtn').addEventListener('click',()=>toast('La g
 if($('#cancelEvent')) $('#cancelEvent').addEventListener('click',()=>$('#eventModal')?.classList.remove('show'));
 if($('#saveEvent')) $('#saveEvent').addEventListener('click',()=>{let title=$('#eventTitle')?.value.trim(),date=$('#eventDate')?.value;if(!title||!date){toast('Inserisci attività e data.');return}let all=readData();all[date]=all[date]||{water:0,habits:{},events:[]};all[date].events=all[date].events||[];all[date].events.push({title,date,type:$('#eventType')?.value||'Altro'});writeData(all);$('#eventModal')?.classList.remove('show');$('#eventTitle').value='';renderEvents();toast('Attività aggiunta al calendario.')});
 const oldExport=$('#exportBtn').onclick;
-$('#exportBtn').addEventListener('click',()=>{let data={app:'Bloom',version:2,exportedAt:new Date().toISOString(),profile:readProfile(),daily:readData(),food:foodData(),training:getTraining()};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bloom-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup Bloom esportato.')});
-$('#importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(data.app!=='Bloom'||!data.profile)throw Error();saveProfile(data.profile);if(data.daily)writeData(data.daily);if(data.food)saveFood(data.food);if(data.training)saveTraining(data.training);updateProfileUI();renderWellbeing();renderScore();renderEvents();toast('Backup Bloom importato.')}catch(err){toast('File non valido: backup non importato.')}e.target.value=''});
+$('#exportBtn').addEventListener('click',()=>{let data={app:'Bloom',version:2,exportedAt:new Date().toISOString(),profile:readProfile(),daily:readData(),food:foodData(),training:getTraining(),done:doneMap(),weight:wData()};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bloom-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup Bloom esportato.')});
+$('#importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(data.app!=='Bloom'||!data.profile)throw Error();saveProfile(data.profile);if(data.daily)writeData(data.daily);if(data.food)saveFood(data.food);if(data.training)saveTraining(data.training);if(data.done)localStorage.setItem(DONEKEY,JSON.stringify(data.done));if(data.weight)localStorage.setItem(WKG,JSON.stringify(data.weight));updateProfileUI();renderWellbeing();renderScore();renderEvents();toast('Backup Bloom importato.')}catch(err){toast('File non valido: backup non importato.')}e.target.value=''});
 const oldFillForm=fillForm;
 fillForm=function(p){oldFillForm(p);let habits=p.habits||defaultHabits;};
 renderWellbeing();renderScore();renderEvents();
@@ -444,7 +429,7 @@ $('#timerPause').addEventListener('click',()=>{paused=true;clearInterval(timerHa
 $('#timerNext').addEventListener('click',nextStep);
 $('#finishSession').addEventListener('click',finishWorkout);
 $('#closeSession').addEventListener('click',()=>{clearInterval(timerHandle);timerHandle=null;session=null;$('#activeSession').hidden=true});
-$('#customizeWorkout').addEventListener('click',()=>{let key=prompt('Quale scheda vuoi personalizzare? Scrivi glutes, core oppure combo.','glutes');if(!key||!workouts[key]){toast('Scheda non riconosciuta.');return}let sets=prompt('Quante serie per esercizio? (1–5)','3');let n=Math.max(1,Math.min(5,parseInt(sets)||3));workouts[key].ids.forEach(id=>exercises[id].sets=n);toast('Scheda aggiornata per questa sessione.');});
+$('#customizeWorkout').addEventListener('click',()=>{let key=prompt('Quale scheda vuoi personalizzare? Scrivi glutes (Forza A) oppure upper (Forza B).','glutes');if(!key||!workouts[key]){toast('Scheda non riconosciuta.');return}let sets=prompt('Quante serie per esercizio? (1–5)','3');let n=Math.max(1,Math.min(5,parseInt(sets)||3));workouts[key].ids.forEach(id=>exercises[id].sets=n);toast('Scheda aggiornata per questa sessione.');});
 const PLANKEY='bloom.weekly.plan.v1';
 const defaultWeeklyPlan={mon:'upper',tue:'recovery',wed:'lower',thu:'pole',fri:'rest',sat:'flex',sun:'pilates'};
 const planLabels={upper:'Upper body',lower:'Lower body',pole:'Pole dance',pilates:'Pilates reformer',mobility:'Mobilità',walk:'Camminata',rest:'Riposo',recovery:'Recupero attivo',flex:'Flessibile'};
@@ -460,14 +445,14 @@ function getTodayActivity(){try{const all=JSON.parse(localStorage.getItem(TODAY_
 function setTodayActivity(value){let all={};try{all=JSON.parse(localStorage.getItem(TODAY_OVERRIDE_KEY)||'{}')||{}}catch(e){}all[todayDateKey()]=value;localStorage.setItem(TODAY_OVERRIDE_KEY,JSON.stringify(all));renderTodayWorkout()}
 function renderTodayWorkout(){
  const activity=getTodayActivity(), day=todayNames[new Date().getDay()];
- const titles={upper:'Upper body',lower:'Lower body',pole:'Pole dance',pilates:'Pilates reformer',mobility:'Mobilità',walk:'Camminata',recovery:'Recupero attivo',rest:'Riposo'};
- const descriptions={upper:'Braccia, spalle e schiena: una scheda utile anche per costruire forza nella pole dance.',lower:'Glutei e gambe: la tua sessione di forza per la parte inferiore.',pole:'Oggi è dedicato alla pole dance. Se hai lezione, buon allenamento!',pilates:'Una sessione di Pilates Reformer per controllo, stabilità e mobilità.',mobility:'Una breve sessione per sciogliere il corpo e recuperare.',walk:'Una camminata senza pressioni: scegli tu durata e ritmo.',recovery:'Giornata leggera: movimento dolce e recupero.',rest:'Oggi puoi riposarti. Il recupero fa parte dell’allenamento.'};
+ const titles={upper:'Upper body',lower:'Lower body',pole:'Pole dance',pilates:'Pilates reformer',mobility:'Mobilità',walk:'Camminata',recovery:'Recupero attivo',rest:'Riposo',flex:'Giornata libera'};
+ const descriptions={upper:'Braccia, spalle e schiena: una scheda utile anche per costruire forza nella pole dance.',lower:'Glutei e gambe: la tua sessione di forza per la parte inferiore.',pole:'Oggi è dedicato alla pole dance. Se hai lezione, buon allenamento!',pilates:'Una sessione di Pilates Reformer per controllo, stabilità e mobilità.',mobility:'Una breve sessione per sciogliere il corpo e recuperare.',walk:'Una camminata senza pressioni: scegli tu durata e ritmo.',recovery:'Giornata leggera: movimento dolce e recupero.',rest:'Oggi puoi riposarti. Il recupero fa parte dell’allenamento.',flex:'Nessun impegno fisso: scegli tu cosa ti va, anche solo muoverti un po’.'};
  $('#todayWorkoutTitle').textContent=activity==='rest'?'Oggi: riposo':'Oggi: '+titles[activity];
  $('#todayWorkoutDay').textContent=day;
  $('#todayWorkoutDescription').textContent=descriptions[activity]||'Scegli l’attività che preferisci oggi.';
  $('#todayWorkoutSelect').value=activity;
  $('#todayWorkoutChooser').hidden=true;
- $('#todayWorkoutStart').textContent=(activity==='upper'||activity==='lower')?'Apri la scheda':(activity==='rest'?'Va bene così':'Vai ad Allenamento');
+ $('#todayWorkoutStart').textContent=(activity==='upper'||activity==='lower')?'Inizia allenamento':activity==='rest'?'Va bene così':activity==='mobility'?'Apri mobilità':(isDone(dateKey())?'Fatto ✓ (annulla)':'Segna come fatto');
  const tTitle=$('#trainingTodayTitle'),tDesc=$('#trainingTodayDescription'),tDay=$('#trainingTodayDay'),tSelect=$('#trainingTodaySelect'),tChooser=$('#trainingTodayChooser'),tStart=$('#trainingTodayStart');
  if(tTitle){tTitle.textContent=activity==='rest'?'Oggi: riposo':'Oggi: '+titles[activity];tDesc.textContent=descriptions[activity]||'Scegli l’attività che preferisci oggi.';tDay.textContent=day;tSelect.value=activity;tChooser.hidden=true;tStart.textContent=(activity==='upper'||activity==='lower')?'Apri la scheda':(activity==='rest'?'Va bene così':'Vai ad Allenamento');}
 }
@@ -475,18 +460,10 @@ $('#todayWorkoutStart').addEventListener('click',()=>{
  const activity=getTodayActivity();
  if(activity==='upper'||activity==='lower'){go('training');beginWorkout(activity==='upper'?'upper':'glutes');}
  else if(activity==='rest'){toast('Oggi il recupero è il tuo allenamento.');}
- else {go('training');showTrainingTab('mobility');toast('Puoi scegliere una routine o registrare la tua attività.');}
+ else if(activity==='mobility'){go('training');openMobility();}else{setDone(dateKey(),!isDone(dateKey()));refreshPlanUI();toast(isDone(dateKey())?'Segnato come fatto!':'Segno rimosso.');}
 });
 $('#todayWorkoutChange').addEventListener('click',()=>{$('#todayWorkoutChooser').hidden=!$('#todayWorkoutChooser').hidden;});
 $('#todayWorkoutSave').addEventListener('click',()=>{setTodayActivity($('#todayWorkoutSelect').value);toast('Piano di oggi aggiornato!');});
-$('#trainingTodayStart').addEventListener('click',()=>{
- const activity=getTodayActivity();
- if(activity==='upper'||activity==='lower'){beginWorkout(activity==='upper'?'upper':'glutes');}
- else if(activity==='rest'){toast('Oggi il recupero è il tuo allenamento.');}
- else {showTrainingTab('mobility');toast('Scegli una routine o registra la tua attività.');}
-});
-$('#trainingTodayChange').addEventListener('click',()=>{$('#trainingTodayChooser').hidden=!$('#trainingTodayChooser').hidden;});
-$('#trainingTodaySave').addEventListener('click',()=>{setTodayActivity($('#trainingTodaySelect').value);toast('Piano di oggi aggiornato!');});
 renderTodayWorkout();
 renderLibrary();renderHistory();
 
@@ -683,5 +660,88 @@ window.addEventListener('storage',function(event){
 });
 renderProgress();
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+
+// ===== Riorganizzazione Home + Allenamento =====
+workouts.glutes.ids=['squat','hip','rdl','kick','clam','deadbug','plank'];
+workouts.upper.ids=['bandrow','pullapart','bandpress','curl','triceps','deadbug','plank'];
+const DONEKEY='bloom.done.v1';
+const doneMap=()=>{try{return JSON.parse(localStorage.getItem(DONEKEY)||'{}')||{}}catch(e){return {}}};
+const isDone=k=>!!doneMap()[k];
+function setDone(k,v){const m=doneMap();if(v)m[k]=1;else delete m[k];localStorage.setItem(DONEKEY,JSON.stringify(m))}
+const kd=k=>new Date(k+'T12:00:00');
+function setOverride(k,v){let a={};try{a=JSON.parse(localStorage.getItem(TODAY_OVERRIDE_KEY)||'{}')||{}}catch(e){}a[k]=v;localStorage.setItem(TODAY_OVERRIDE_KEY,JSON.stringify(a))}
+function activityFor(k){try{const a=JSON.parse(localStorage.getItem(TODAY_OVERRIDE_KEY)||'{}');if(a&&a[k])return a[k]}catch(e){}return loadWeeklyPlan()[dayKeys[kd(k).getDay()]]||'rest'}
+const ACT={
+ upper:['Forza B · Upper body','Braccia, spalle e schiena con gli elastici: forza utile anche per la pole dance.'],
+ lower:['Forza A · Gambe e glutei','Gambe e glutei con gli elastici, più un finale di core.'],
+ pole:['Pole Dance','Giorno di lezione di pole dance. Buon allenamento!'],
+ pilates:['Pilates','Giorno di Pilates: controllo, stabilità e mobilità.'],
+ mobility:['Mobilità','Una breve sessione per sciogliere il corpo e recuperare.'],
+ walk:['Camminata','Una camminata senza pressioni: scegli tu durata e ritmo.'],
+ recovery:['Recupero attivo','Giornata leggera: movimento dolce e recupero.'],
+ rest:['Riposo','Oggi puoi riposarti: il recupero fa parte dell’allenamento.'],
+ flex:['Giornata libera','Nessun impegno fisso: scegli tu cosa ti va.']};
+const SHORT={upper:'Upper',lower:'Gambe',pole:'Pole',pilates:'Pilates',mobility:'Mobilità',walk:'Cammina',recovery:'Relax',rest:'Riposo',flex:'Libero'};
+const WKEY={upper:'upper',lower:'glutes'};
+let trSel=dateKey();
+function weekKeys(){const t=new Date();t.setHours(12,0,0,0);const m=(t.getDay()+6)%7;return [...Array(7)].map((_,i)=>{const d=new Date(t);d.setDate(t.getDate()-m+i);return dateKey(d)})}
+function dayBtns(sel){const t=dateKey(),dn=['LUN','MAR','MER','GIO','VEN','SAB','DOM'];return weekKeys().map((k,i)=>`<button class="tr-day${sel&&k===trSel?' sel':''}${k===t?' today':''}${isDone(k)?' done':''}" ${sel?`data-tr-day="${k}"`:'data-page="training"'}><small>${dn[i]}</small><b>${+k.slice(8)}</b><em>${SHORT[activityFor(k)]||''}</em></button>`).join('')}
+function renderTraining(){
+ const k=trSel,a=activityFor(k),m=ACT[a]||ACT.flex,wk=WKEY[a],t=dateKey();
+ const fixed=weekKeys().filter(x=>['upper','lower','pole','pilates'].includes(activityFor(x)));
+ $('#trWeek').innerHTML=dayBtns(true);
+ $('#trWeekCount').textContent=fixed.filter(isDone).length+'/'+fixed.length+' questa settimana';
+ const lab=k===t?'OGGI':kd(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+ $('#trDetail').innerHTML=`<div class="cardhead"><div><div class="eyebrow">${lab}</div><h2>${m[0]}</h2></div><span class="pill">${isDone(k)?'✓ Fatto':'Da fare'}</span></div><p>${m[1]}</p>${wk?exList(wk):''}<div class="today-workout-actions">${wk?`<button class="btn" data-start-workout="${wk}">Inizia allenamento</button>`:''}${a==='mobility'||a==='recovery'?'<button class="btn" data-open-mob>Apri mobilità</button>':''}<button class="btn secondary" data-toggle-done>${isDone(k)?'Segna come da fare':'Segna come fatto'}</button></div><div class="today-workout-chooser"><label for="trChange">Cambia attività solo per questo giorno</label><select id="trChange">${Object.keys(ACT).map(x=>`<option value="${x}"${x===a?' selected':''}>${ACT[x][0]}</option>`).join('')}</select></div>`;
+}
+function renderSchede(){renderTraining()}
+function renderHomeWeek(){$('#homeWeek').innerHTML=dayBtns(false)}
+function renderHomeStats(){
+ const k=dateKey(),d=readData()[k]||{},kc=Math.round(foodData().meals.filter(m=>m.date===k).reduce((a,m)=>a+(+m.kcal||0),0)),hs=readProfile().habits||defaultHabits;
+ $('#hKcal').textContent=kc;$('#hWater').textContent=d.water||0;$('#hSleep').textContent=d.sleepHours||'—';
+ $('#hHab').textContent=hs.filter(x=>d.habits&&d.habits[x]).length+'/'+hs.length;
+}
+function openMobility(){showTrainingTab('plans');const e=$('#mobDetails');e.open=true;e.scrollIntoView({behavior:'smooth',block:'center'})}
+function refreshPlanUI(){renderTodayWorkout();renderTraining();renderHomeWeek();renderHomeStats()}
+const _beginWorkout=beginWorkout;
+beginWorkout=function(key){_beginWorkout(key);if(session)session.date=(WKEY[activityFor(trSel)]===key)?trSel:dateKey()};
+const _setToday=setTodayActivity;
+setTodayActivity=function(v){_setToday(v);refreshPlanUI()};
+const _go2=go;
+go=function(p){_go2(p);if(p==='home'){renderHomeStats();renderHomeWeek()}if(p==='training'){trSel=dateKey();renderTraining()}};
+document.addEventListener('click',e=>{
+ const t=e.target;let b;
+ if(t.closest('#finishSession')||(t.closest('#timerNext')&&session&&session.index===session.steps.length-1)){if(session&&session.kind==='workout')setDone(session.date||dateKey(),true)}
+ if(b=t.closest('[data-tr-day]')){trSel=b.dataset.trDay;renderTraining();return}
+ if(b=t.closest('[data-start-workout]')){beginWorkout(b.dataset.startWorkout);return}
+ if(t.closest('[data-toggle-done]')){setDone(trSel,!isDone(trSel));refreshPlanUI();return}
+ if(t.closest('[data-open-mob]'))openMobility();
+},true);
+document.addEventListener('change',e=>{
+ if(e.target.id==='trChange'){setOverride(trSel,e.target.value);refreshPlanUI()}
+ if(e.target.matches&&e.target.matches('[data-plan-day]'))refreshPlanUI();
+});
+$('#customizeWorkout').addEventListener('click',renderSchede);
+renderSchede();renderTraining();renderHomeWeek();renderHomeStats();updateProfileUI();renderTodayWorkout();
+
+// ===== Efficienza: schede nel giorno, acqua rapida, pasti recenti, peso =====
+function exList(key){const w=workouts[key],n=w.ids.length;return '<div style="margin:6px 0 4px">'+w.ids.map((id,j)=>{const e=exercises[id];return (j===n-2?'<div class="smallcap" style="margin-top:10px">Finale core</div>':'')+`<div class="tr-ex"><b>${e.name}</b><span>${e.sets} × ${e.reps}</span></div>`}).join('')+'</div><p class="note">Elastici · circa '+(key==='upper'?'30–40':'35–45')+' min</p>'}
+$('#hWaterBtn').addEventListener('click',()=>{let [a,k,d]=todayData();d.water=(d.water||0)+1;writeData(a);renderWellbeing();renderScore();renderHomeStats();toast('Bicchiere aggiunto: '+d.water+' oggi.')});
+function renderRecent(){const seen=new Set(),out=[];foodData().meals.slice().reverse().forEach(m=>{const n=(m.name||'').trim();if(n&&!seen.has(n)&&out.length<8){seen.add(n);out.push(m)}});window._recent=out;$('#recentMeals').innerHTML=out.length?'<span class="smallcap" style="width:100%">Aggiungi di nuovo</span>'+out.map((m,i)=>`<button type="button" class="btn line" data-recent="${i}" style="font-size:12px;padding:7px 10px">${esc(m.name.length>26?m.name.slice(0,26)+'…':m.name)}</button>`).join(''):''}
+const _rfd=renderFoodDiary;renderFoodDiary=function(){_rfd();renderRecent()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-recent]');if(!b)return;const m=window._recent[+b.dataset.recent];if(!m)return;$('#mealDescription').value=m.name;$('#mealType').value=m.type||'';$('#manualKcal').value=m.kcal||0;$('#manualProtein').value=m.protein||0;$('#manualCarbs').value=m.carbs||0;$('#manualFibre').value=m.fibre||0;toast('Controlla i valori e tocca “Aggiungi al diario”.')});
+const WKG='bloom.weight.v1';
+const wData=()=>{try{return JSON.parse(localStorage.getItem(WKG)||'{}')||{}}catch(e){return {}}};
+function renderWeight(){
+ const w=wData(),ks=Object.keys(w).sort(),last=ks.length?w[ks[ks.length-1]]:null,f=x=>String(x).replace('.',',');
+ $('#wLast').textContent=last==null?'Nessun peso registrato ancora.':`Ultimo: ${f(last)} kg`+(last>56?` · mancano ${f(Math.round((last-56)*10)/10)} kg per arrivare a 56`:' · sei nel tuo obiettivo');
+ const box=$('#weightChart');if(ks.length<2){box.innerHTML='<p>Registra il peso ogni tanto per vedere l’andamento (meglio al mattino, a digiuno).</p>';return}
+ const v=ks.map(k=>w[k]),lo=Math.min(54.6,Math.min(...v)-.3),hi=Math.max(...v)+.3,W=320,H=130,t0=kd(ks[0]).getTime(),t1=kd(ks[ks.length-1]).getTime();
+ const X=k=>10+(kd(k).getTime()-t0)/((t1-t0)||1)*(W-20),Y=x=>H-14-(x-lo)/(hi-lo)*(H-28);
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Andamento del peso"><rect x="0" y="${Y(56)}" width="${W}" height="${Y(55)-Y(56)}" fill="#cbdacb" opacity=".6"/><polyline points="${ks.map(k=>X(k).toFixed(1)+','+Y(w[k]).toFixed(1)).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>${ks.map(k=>`<circle cx="${X(k).toFixed(1)}" cy="${Y(w[k]).toFixed(1)}" r="3.5" fill="var(--green)"/>`).join('')}<text x="4" y="${Y(55.5)+4}" font-size="10" fill="#527b62">55–56 kg</text></svg><p class="muted">Da ${f(v[0])} a ${f(v[v.length-1])} kg (${v[v.length-1]-v[0]>0?'+':''}${f(Math.round((v[v.length-1]-v[0])*10)/10)} kg).</p>`;
+}
+$('#wSave').addEventListener('click',()=>{const x=parseFloat($('#wIn').value.replace(',','.'));if(!(x>30&&x<200)){toast('Inserisci un peso valido, es. 58,4.');return}const w=wData();w[dateKey()]=x;localStorage.setItem(WKG,JSON.stringify(w));$('#wIn').value='';renderWeight();toast('Peso salvato.')});
+const _rp=renderProgress;renderProgress=function(){_rp();renderWeight()};
+renderRecent();renderWeight();renderTraining();
 </script>
 </body></html>
