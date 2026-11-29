@@ -128,6 +128,11 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
 #ingCard .grow input{flex:1 1 42%}
 
 .habit-add{display:flex;gap:8px;margin-top:10px}.habit-add input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+
+details.card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{margin:0}.sumleft{display:flex;align-items:center;gap:10px}
+#recentMeals .smallcap{display:none}
+details.card>summary::after{content:"▾";color:var(--muted);transition:transform .2s}details.card[open]>summary::after{transform:rotate(180deg)}details.card[open]>summary{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -209,14 +214,14 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
     <div class="grid">
       <div class="card span-7" id="mealCard"><div class="cardhead"><h2>Raccontami cosa hai mangiato</h2><span class="pill">Componi il pasto</span></div>
         <form id="mealForm" class="food-form">
-          <textarea id="mealDescription" placeholder="Es. pasta con zucchine e gamberetti…"></textarea>
+          <input id="mealDescription" placeholder="Nome del piatto (es. Pasta con zucchine)" maxlength="80">
           <input id="mealType" placeholder="Momento del pasto (es. pranzo, cena, snack)">
           <div class="chips"><button type="button" class="vchip" data-mt="Colazione">Colazione</button><button type="button" class="vchip" data-mt="Spuntino">Spuntino</button><button type="button" class="vchip" data-mt="Pranzo">Pranzo</button><button type="button" class="vchip" data-mt="Merenda">Merenda</button><button type="button" class="vchip" data-mt="Cena">Cena</button></div>
           <div class="gcomp"><strong>Ingredienti e grammature</strong>
             <input id="gSearch" type="search" placeholder="Cerca tra i tuoi ingredienti…" autocomplete="off" style="margin-top:8px"><div id="gSug" class="chips" style="margin:10px 0"></div>
             <div id="gPick" class="gpick" hidden><strong id="gName"></strong><div class="grow"><input id="gQty" type="number" min="0" inputmode="decimal" placeholder="Quantità"><select id="gUnit"></select><button class="btn secondary" type="button" id="gAdd">Aggiungi al pasto</button></div><small class="muted" id="gPrev"></small></div>
             <div id="gBasket"></div></div>
-          <div class="macro-grid" style="margin-top:10px">
+          <div class="macro-grid" style="margin-top:10px" hidden>
             <label class="field"><span class="smallcap">kcal</span><input id="manualKcal" type="number" min="0" value="0"></label>
             <label class="field"><span class="smallcap">Proteine (g)</span><input id="manualProtein" type="number" min="0" step=".1" value="0"></label>
             <label class="field"><span class="smallcap">Carboidrati (g)</span><input id="manualCarbs" type="number" min="0" step=".1" value="0"></label>
@@ -224,15 +229,15 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
           </div>
           <button class="btn" id="estimateMeal" type="button">Aggiungi al diario</button>
         </form>
-        <div id="recentMeals" class="actionrow" style="margin:10px 0 0"></div><p class="muted-note">I valori si calcolano dagli ingredienti che scegli; puoi anche scriverli a mano.</p>
+        <details class="fold" id="recentWrap" style="margin-top:12px" hidden><summary>Aggiungi di nuovo un pasto</summary><div id="recentMeals" class="actionrow" style="margin:10px 0 0"></div></details>
         <div id="mealEstimate" hidden></div>
       </div>
-      <div class="card span-5" id="ingCard"><div class="cardhead"><h2>I miei ingredienti</h2><span class="pill" id="ingCount">0</span></div>
+      <details class="card span-5" id="ingCard"><summary><span class="sumleft"><h2>I miei ingredienti</h2><span class="pill" id="ingCount">0</span></span></summary>
         <p>Ogni volta che mangi qualcosa di nuovo, aggiungilo qui con i valori <b>per 100 g</b> dell’etichetta.</p>
         <div class="grow"><input id="cfN" placeholder="Nome (es. Pasta integrale)" style="flex-basis:100%"><input id="cfK" type="number" min="0" step=".1" inputmode="decimal" placeholder="kcal"><input id="cfP" type="number" min="0" step=".1" inputmode="decimal" placeholder="Proteine g"><input id="cfC" type="number" min="0" step=".1" inputmode="decimal" placeholder="Carboidrati g"><input id="cfF" type="number" min="0" step=".1" inputmode="decimal" placeholder="Fibre g"></div>
         <details class="fold" style="margin-top:10px"><summary>Peso di un pezzo (facoltativo)</summary><div class="grow"><input id="cfUL" placeholder="Nome del pezzo (es. uovo)"><input id="cfUG" type="number" min="0" inputmode="decimal" placeholder="Grammi per pezzo"></div></details>
         <div class="grow"><button class="btn" type="button" id="cfAdd">Salva ingrediente</button><button class="btn line" type="button" id="cfCancel" hidden>Annulla</button></div>
-        <input id="ingFilter" type="search" placeholder="Filtra i tuoi ingredienti…" style="margin-top:14px"><div id="ingList"></div></div>
+        <details class="fold" id="ingListWrap" style="margin-top:14px"><summary>La mia lista</summary><input id="ingFilter" type="search" placeholder="Filtra i tuoi ingredienti…" style="margin-top:10px"><div id="ingList"></div></details></details>
       <div class="card span-12"><div class="cardhead"><h2>Riepilogo di oggi</h2><span class="pill" id="foodDate"></span></div>
         <div class="macro-grid"><div class="macro"><b id="totalKcal">0</b><small>kcal</small></div><div class="macro"><b id="totalProtein">0 g</b><small>proteine</small></div><div class="macro"><b id="totalCarbs">0 g</b><small>carboidrati</small></div><div class="macro"><b id="totalFibre">0 g</b><small>fibre</small></div></div>
         <h3 style="font-size:13px;margin:14px 0 8px">I tuoi obiettivi giornalieri</h3>
@@ -318,7 +323,7 @@ details.fold{border:1px solid var(--line);border-radius:16px;padding:14px 16px;b
 <nav class="mobile-nav" id="mobileNav">
   <button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="training"><span>◌</span>Sport</button><button data-page="food"><span>♧</span>Cibo</button><button data-page="wellbeing"><span>☼</span>Benessere</button><button data-page="progress"><span>↗</span>Progressi</button>
 </nav>
-<footer>Bloom · Wellness, every day. · versione 10</footer>
+<footer>Bloom · Wellness, every day. · versione 11</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modalback" id="welcomeModal"><div class="modal"><div class="eyebrow">BENVENUTA/O IN BLOOM</div><h2>Cominciamo da te.</h2><p>Imposta le informazioni essenziali. Potrai modificarle quando vuoi.</p><form id="welcomeForm" class="profile-grid"><div class="field full"><label for="welcomeName">Come ti chiami?</label><input id="welcomeName" placeholder="Il tuo nome"></div><div class="field full"><label for="welcomeFocus">Qual è la tua priorità?</label><select id="welcomeFocus"><option value="">Scegli ciò che conta di più</option><option>Sentirmi più energica/o</option><option>Costruire una routine equilibrata</option><option>Migliorare forza e mobilità</option><option>Organizzare alimentazione e pasti</option><option>Monitorare il mio benessere</option></select></div></form><div class="modalfoot"><button class="btn line" id="skipWelcome">Più tardi</button><button class="btn" id="saveWelcome">Iniziamo</button></div></div></div>
@@ -771,7 +776,7 @@ renderSchede();renderTraining();renderHomeWeek();renderHomeStats();updateProfile
 $('#hWaterBtn').addEventListener('click',()=>{let [a,k,d]=todayData();d.water=(d.water||0)+1;writeData(a);renderWellbeing();renderScore();renderHomeStats();toast('Bicchiere aggiunto: '+d.water+' oggi.')});
 function renderRecent(){const seen=new Set(),out=[];foodData().meals.slice().reverse().forEach(m=>{const n=(m.name||'').trim();if(n&&!seen.has(n)&&out.length<8){seen.add(n);out.push(m)}});window._recent=out;$('#recentMeals').innerHTML=out.length?'<span class="smallcap" style="width:100%">Aggiungi di nuovo</span>'+out.map((m,i)=>`<button type="button" class="btn line" data-recent="${i}" style="font-size:12px;padding:7px 10px">${esc(m.name.length>26?m.name.slice(0,26)+'…':m.name)}</button>`).join(''):''}
 const _rfd=renderFoodDiary;renderFoodDiary=function(){_rfd();renderRecent()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-recent]');if(!b)return;const m=window._recent[+b.dataset.recent];if(!m)return;$('#mealDescription').value=m.name;$('#mealType').value=m.type||'';$('#manualKcal').value=m.kcal||0;$('#manualProtein').value=m.protein||0;$('#manualCarbs').value=m.carbs||0;$('#manualFibre').value=m.fibre||0;toast('Controlla i valori e tocca “Aggiungi al diario”.')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-recent]');if(!b)return;const m=window._recent[+b.dataset.recent];if(!m)return;recallMeal(m)});
 const WKG='bloom.weight.v1';
 const wData=()=>{try{return JSON.parse(localStorage.getItem(WKG)||'{}')||{}}catch(e){return {}}};
 function renderWeight(){
@@ -970,7 +975,7 @@ function recentIng(){try{return JSON.parse(localStorage.getItem(RECK)||'[]')||[]
 let gSel=null,gBasket=[],gEdit=-1,gSynced=false;
 const nf1=x=>String(Math.round(x*10)/10).replace('.',',');
 function gSug(){const q=$('#gSearch').value.trim().toLowerCase(),rc=recentIng(),all=allFoods();
- if(!all.length){$('#gSug').innerHTML='<p class="muted-note">Non hai ancora ingredienti: aggiungili nel riquadro “I miei ingredienti”.</p>';return}
+ if(!all.length){$('#gSug').innerHTML='<p class="muted-note">Non hai ancora ingredienti.</p><button type="button" class="vchip" data-opening>Apri “I miei ingredienti”</button>';return}
  const list=all.filter(f=>!q||f[0].toLowerCase().includes(q)).sort((a,b)=>{const x=rc.indexOf(a[0]),y=rc.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y)||a[0].localeCompare(b[0])}).slice(0,12);
  $('#gSug').innerHTML=list.length?list.map(f=>`<button type="button" class="vchip" data-food="${esc(f[0])}">${esc(f[0])}</button>`).join(''):'<p class="muted-note">Nessun ingrediente con questo nome.</p>'}
 function gGrams(){const q=parseFloat($('#gQty').value)||0;return $('#gUnit').value==='g'?q:q*(gSel&&gSel[7]||0)}
@@ -1002,9 +1007,10 @@ $('#cfAdd').addEventListener('click',()=>{const n=$('#cfN').value.trim(),k=parse
  const it=[n,k,+$('#cfP').value||0,+$('#cfC').value||0,+$('#cfF').value||0,100],ul=$('#cfUL').value.trim(),ug=parseFloat($('#cfUG').value);if(ul&&ug>0){it.push(ul,ug)}
  if(gEdit>=0)a[gEdit]=it;else a.unshift(it);saveFoods(a);const was=gEdit>=0;ingReset();renderIng();gSug();toast(was?'Ingrediente aggiornato.':'Ingrediente salvato.')});
 $('#cfCancel').addEventListener('click',ingReset);
-document.addEventListener('click',e=>{if(e.target.closest('#estimateMeal')){window._mb=foodData().meals.length;if(gBasket.length){const d=$('#mealDescription'),t=d.value.trim();d.value=(t?t+' — ':'')+gName()}}},true);
-$('#estimateMeal').addEventListener('click',()=>{if(foodData().meals.length>(window._mb||0)){gBasket=[];gBasketRender();gSug();gSynced=false}});
-{const hr=new Date().getHours();if(!$('#mealType').value)$('#mealType').value=hr<10?'Colazione':hr<12?'Spuntino':hr<15?'Pranzo':hr<18?'Merenda':'Cena'}
+document.addEventListener('click',e=>{if(!e.target.closest('#estimateMeal'))return;if(!gBasket.length){e.stopPropagation();toast('Aggiungi almeno un ingrediente.');return}window._mb=foodData().meals.length;window._snap=gBasket.map(x=>Object.assign({},x));const d=$('#mealDescription');if(!d.value.trim())d.value=gName()},true);
+$('#estimateMeal').addEventListener('click',()=>{const d=foodData();if(d.meals.length>(window._mb||0)){d.meals[d.meals.length-1].ingr=window._snap||[];saveFood(d);gBasket=[];gBasketRender();gSug();gSynced=false;defMealType();renderFoodDiary()}});
+function defMealType(){const hr=new Date().getHours();$('#mealType').value=hr<10?'Colazione':hr<12?'Spuntino':hr<15?'Pranzo':hr<18?'Merenda':'Cena'}
+if(!$('#mealType').value)defMealType();
 gSug();renderIng();
 // --- registro carichi ---
 const LOADK='bloom.load.v1',BANDK='bloom.bands.v1',PREFK='bloom.timerpref.v1';
@@ -1089,5 +1095,12 @@ const SETK='bloom.sets.v1';
 function applySets(){try{const s=JSON.parse(localStorage.getItem(SETK)||'{}');Object.keys(s).forEach(id=>{if(exercises[id])exercises[id].sets=s[id]})}catch(e){}}
 rebind('customizeWorkout',()=>{const k=$('#cwKey').value,n=+$('#cwSets').value||3;let s={};try{s=JSON.parse(localStorage.getItem(SETK)||'{}')||{}}catch(e){}VAR[k].forEach(v=>v.forEach(id=>{exercises[id].sets=n;s[id]=n}));localStorage.setItem(SETK,JSON.stringify(s));renderTraining();toast('Serie aggiornate per tutte le versioni di '+(k==='glutes'?'Forza A':'Forza B')+'.')});
 applySets();renderWellbeing();
+
+// ===== v11: tendine, nome piatto, solo ingredienti =====
+function recallMeal(m){$('#mealDescription').value=m.name;if(m.type)$('#mealType').value=m.type;gBasket=(m.ingr&&m.ingr.length)?m.ingr.map(x=>Object.assign({},x)):[{n:m.name,q:1,u:'porzione',k:+m.kcal||0,p:+m.protein||0,c:+m.carbs||0,f:+m.fibre||0}];gBasketRender();toast('Controlla gli ingredienti e tocca “Aggiungi al diario”.')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-opening]')){const c=$('#ingCard');c.open=true;c.scrollIntoView({behavior:'smooth',block:'center'})}});
+const _rfd2=renderFoodDiary;
+renderFoodDiary=function(){_rfd2();$('#recentWrap').hidden=!$('#recentMeals').innerHTML.trim();const ms=foodData().meals.filter(m=>m.date===dateKey());document.querySelectorAll('#mealList .meal-row').forEach((r,i)=>{const m=ms[i];if(m&&m.ingr&&m.ingr.length)r.querySelector('div').insertAdjacentHTML('beforeend','<small>'+esc(m.ingr.map(x=>x.n+' '+x.q+(x.u==='g'?' g':' '+x.u)).join(' · '))+'</small>')})};
+renderFoodDiary();
 </script>
 </body></html>
